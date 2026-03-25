@@ -1,0 +1,46 @@
+{
+  "language": "typescript",
+  "framework": "react",
+  "runtime": "node",
+
+  "paths": {
+    "source": "src",
+    "tests": {
+      "unit": "tests/unit",
+      "integration": "tests/integration",
+      "e2e": "tests/e2e"
+    },
+    "docs": "docs"
+  },
+
+  "tools": {
+    "packageManager": "npm",
+    "testRunner": "vitest",
+    "e2eRunner": "playwright",
+    "linter": "eslint",
+    "formatter": "prettier",
+    "typeChecker": "tsc"
+  },
+
+  "gates": {
+    "coverage": 80,
+    "complexity": 15,
+    "typeErrors": 0,
+    "lintErrors": 0
+  },
+
+  "commands": {
+    "install": "npm install",
+    "build": "npm run build",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit",
+    "coverage": "vitest run --coverage"
+  },
+
+  "testFilePattern": {
+    "suffix": ".test.ts",
+    "pattern": "**/*.test.ts"
+  }
+}

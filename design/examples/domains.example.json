@@ -1,0 +1,213 @@
+{
+  "$schema": "./schemas/domains.schema.json",
+  "version": "1.0.0",
+
+  "domains": [
+    {
+      "id": "DOMAIN-001",
+      "taskId": "TASK-001",
+      "name": "用户认证域",
+      "description": "用户登录、注册、Token管理",
+
+      "status": "dev_complete",
+      "passes": false,
+
+      "files": {
+        "source": ["src/auth/login.ts", "src/auth/register.ts", "src/auth/token.ts"],
+        "tests": ["tests/unit/auth.test.ts"],
+        "docs": ["docs/design/auth.md"]
+      },
+
+      "health": {
+        "score": 75,
+        "coverage": 82,
+        "complexity": 12,
+        "lastScan": "2024-01-16T11:00:00Z"
+      },
+
+      "sessions": [
+        {
+          "phase": "design",
+          "startedAt": "2024-01-16T10:00:00Z",
+          "endedAt": "2024-01-16T10:15:00Z",
+          "outcome": "success"
+        },
+        {
+          "phase": "development",
+          "startedAt": "2024-01-16T10:15:00Z",
+          "endedAt": "2024-01-16T11:00:00Z",
+          "outcome": "success",
+          "retryCount": 0
+        }
+      ],
+
+      "fixHistory": [],
+
+      "relatedKnowledge": [
+        { "id": "TEC-008", "relevance": "JWT token handling patterns" }
+      ],
+
+      "blockers": []
+    },
+
+    {
+      "id": "DOMAIN-002",
+      "taskId": "TASK-002",
+      "name": "实时聊天域",
+      "description": "WebSocket实时消息传递",
+
+      "status": "pending",
+      "passes": false,
+
+      "files": {
+        "source": [],
+        "tests": [],
+        "docs": []
+      },
+
+      "health": {
+        "score": 0,
+        "coverage": 0,
+        "complexity": 0,
+        "lastScan": null
+      },
+
+      "sessions": [],
+
+      "fixHistory": [],
+
+      "relatedKnowledge": [
+        { "id": "TEC-024", "relevance": "WebSocket connection stability patterns" }
+      ],
+
+      "blockers": []
+    },
+
+    {
+      "id": "DOMAIN-003",
+      "taskId": "TASK-003",
+      "name": "支付集成域",
+      "description": "Stripe支付集成",
+
+      "status": "blocked",
+      "passes": false,
+
+      "files": {
+        "source": [],
+        "tests": ["tests/e2e/payment.spec.ts"],
+        "docs": []
+      },
+
+      "health": {
+        "score": 0,
+        "coverage": 0,
+        "complexity": 0,
+        "lastScan": null
+      },
+
+      "sessions": [
+        {
+          "phase": "development",
+          "startedAt": "2024-01-16T14:00:00Z",
+          "endedAt": "2024-01-16T15:30:00Z",
+          "outcome": "failure",
+          "retryCount": 4
+        }
+      ],
+
+      "fixHistory": [],
+
+      "relatedKnowledge": [],
+
+      "blockers": [
+        "Stripe API credentials not configured",
+        "Builder exceeded max retries (4)"
+      ]
+    },
+
+    {
+      "id": "DOMAIN-004",
+      "taskId": "TASK-004",
+      "name": "用户资料域",
+      "description": "用户资料查看和编辑",
+
+      "status": "pending",
+      "passes": false,
+
+      "files": {
+        "source": [],
+        "tests": [],
+        "docs": []
+      },
+
+      "health": {
+        "score": 0,
+        "coverage": 0,
+        "complexity": 0,
+        "lastScan": null
+      },
+
+      "sessions": [],
+
+      "fixHistory": [],
+
+      "relatedKnowledge": [],
+
+      "blockers": []
+    },
+
+    {
+      "id": "DOMAIN-000",
+      "taskId": "TASK-000",
+      "name": "项目初始化",
+      "description": "项目脚手架和基础配置",
+
+      "status": "done",
+      "passes": true,
+
+      "files": {
+        "source": ["src/index.ts", "src/app.ts"],
+        "tests": [],
+        "docs": ["README.md", "ARCHITECTURE.md"]
+      },
+
+      "health": {
+        "score": 100,
+        "coverage": 0,
+        "complexity": 0,
+        "lastScan": "2024-01-15T10:00:00Z"
+      },
+
+      "sessions": [
+        {
+          "phase": "initialization",
+          "startedAt": "2024-01-15T09:00:00Z",
+          "endedAt": "2024-01-15T10:00:00Z",
+          "outcome": "success",
+          "retryCount": 0
+        }
+      ],
+
+      "fixHistory": [],
+
+      "relatedKnowledge": [
+        { "id": "ADR-001", "relevance": "Database choice decision" }
+      ],
+
+      "blockers": []
+    }
+  ],
+
+  "statistics": {
+    "totalDomains": 5,
+    "byStatus": {
+      "pending": 2,
+      "in_progress": 0,
+      "dev_complete": 1,
+      "verifying": 0,
+      "healing": 0,
+      "done": 1,
+      "blocked": 1
+    }
+  }
+}

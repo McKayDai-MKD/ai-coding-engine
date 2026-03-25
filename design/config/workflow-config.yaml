@@ -1,0 +1,475 @@
+# Workflow Configuration
+
+> Agent 工作流配置，定义完整执行流程
+
+---
+
+## Session Lifecycle
+
+```yaml
+session:
+  phases:
+    - name: startup
+      steps:
+        - action: run
+          command: pwd
+        - action: read
+          file: .agent/queue.json
+        - action: read
+          file: .agent/domains.json
+        - action: read
+          file: .agent/health.json
+        - action: read
+          file: project.config.json
+        - action: read
+          file: .agent/knowledge/index.json
+        - action: run
+          command: git log --oneline -10
+        - action: run
+          command: git status
+
+    - name: knowledge_check
+      steps:
+        - action: search_kb
+          query: "${current_domain.tags}"
+        - action: read
+          files: "${kb_results}"
+
+    - name: execute
+      agent: "${determined_agent}"
+      steps: "${agent_specific_steps}"
+
+    - name: record
+      steps:
+        - action: write
+          file: ".agent/sessions/${date}-${agent}-${domain}.json"
+          content: "${session_log}"
+        - action: update
+          file: .agent/queue.json
+        - action: update
+          file: .agent/domains.json
+
+    - name: commit
+      steps:
+        - action: run
+          command: "git add ${changed_files}"
+        - action: run
+          command: "git commit -m '${commit_message}'"
+
+    - name: post_process
+      steps:
+        - action: check_triggers
+          config: knowledge_triggers
+        - action: conditional_dispatch
+          agent: healer
+          condition: "${issues_found}"
+```
+
+---
+
+## Builder Agent Execution
+
+```yaml
+builder_agent:
+  startup:
+    - read: .agent/knowledge/index.json
+    - read: .agent/queue.json
+    - read: .agent/domains.json
+    - read: project.config.json
+    - select_domain:
+        filter: "status == 'pending' OR status == 'in_progress'"
+        sort: "priority DESC, id ASC"
+
+  execute:
+    # Phase 1: Understand Requirements
+    - phase: understand
+      steps:
+        - read: currentTask.requirements
+        - check_clarity:
+            unclear: set_human_action_needed
+            clear: continue
+
+    # Phase 2: Design
+    - phase: design
+      steps:
+        - write:
+            file: "{paths.docs}/design/{domain_id}.md"
+            template: design_template
+
+    # Phase 3: RED
+    - phase: red
+      steps:
+        - write:
+            file: "{paths.tests.unit}/{domain}{testFilePattern.suffix}"
+            template: test_template
+        - run:
+            command: "{commands.test}"
+            expect: FAIL
+
+    # Phase 4: GREEN
+    - phase: green
+      steps:
+        - loop:
+            max_iterations: 5
+            steps:
+              - implement: minimal_code
+              - run:
+                  command: "{commands.test}"
+                  on_pass: break
+                  on_fail: increment_retry
+              - check:
+                  condition: "retry_count >= 3"
+                  action: block_domain
+
+    # Phase 5: REFACTOR
+    - phase: refactor
+      steps:
+        - check_complexity:
+            threshold: "{gates.complexity}"
+        - conditional:
+            condition: "complexity > threshold"
+            steps:
+              - refactor: code
+              - run:
+                  command: "{commands.test}"
+                  expect: PASS
+
+    # Phase 6: Local Verify
+    - phase: local_verify
+      steps:
+        - run:
+            command: "{commands.test}"
+            expect: PASS
+        - run:
+            command: "{commands.coverage}"
+        - check:
+            condition: "coverage >= {gates.coverage}"
+            on_fail: add_more_tests
+        - conditional:
+            condition: "typeChecker configured"
+            steps:
+              - run:
+                  command: "{commands.typecheck}"
+        - run:
+            command: "{commands.lint}"
+
+    # Phase 7: Update Status
+    - phase: update
+      steps:
+        - update_domain:
+            status: "dev_complete"
+            files: "${created_files}"
+            session:
+              phase: "development"
+              outcome: "success"
+        - update_queue:
+            currentTask.status: "verifying"
+
+  commit:
+    message: "feat: implement {domain_name}"
+```
+
+---
+
+## Verifier Agent Execution
+
+```yaml
+verifier_agent:
+  startup:
+    - read: .agent/knowledge/index.json
+    - read: .agent/queue.json
+    - read: .agent/domains.json
+    - read: project.config.json
+
+  execute:
+    # Phase 1: Prepare
+    - phase: prepare
+      steps:
+        - read: currentTask
+        - check_files_exist: "{domain.files}"
+        - conditional:
+            condition: "e2e_env_needed"
+            steps:
+              - start: test_environment
+
+    # Phase 2: E2E Tests
+    - phase: e2e
+      steps:
+        - run:
+            command: "{commands.test:e2e}"
+            capture: e2e_results
+        - record:
+            passed: "${e2e_results.passed}"
+            failed: "${e2e_results.failed}"
+            errors: "${e2e_results.errors}"
+
+    # Phase 3: Health Scan
+    - phase: health_scan
+      steps:
+        - run:
+            command: "{commands.coverage}"
+            capture: coverage_result
+        - scan_complexity:
+            threshold: "{gates.complexity}"
+        - scan_security:
+            language: "{language}"
+        - conditional:
+            condition: "typeChecker configured"
+            steps:
+              - run:
+                  command: "{commands.typecheck}"
+        - run:
+            command: "{commands.lint}"
+
+    # Phase 4: Generate Report
+    - phase: report
+      steps:
+        - calculate: health_score
+        - classify_issues:
+            critical: ["security_vulnerabilities", "e2e_failures"]
+            high: ["coverage_below_threshold", "type_errors"]
+            medium: ["complexity_above_threshold"]
+            low: ["lint_warnings"]
+        - write:
+            file: .agent/health.json
+
+    # Phase 5: Update Status
+    - phase: update
+      steps:
+        - conditional:
+            condition: "critical_issues OR high_issues"
+            steps:
+              - update_domain:
+                  status: "healing"
+              - create_issues: "${problems_found}"
+              - handoff: healer
+          else:
+              - update_domain:
+                  status: "done"
+                  passes: true
+              - handoff: orchestrator
+
+  commit:
+    message: "verify: {domain_name} health check"
+```
+
+---
+
+## Healer Agent Execution
+
+```yaml
+healer_agent:
+  startup:
+    - read: .agent/health.json
+    - read: .agent/domains.json
+    - read: project.config.json
+    - read: .agent/knowledge/index.json
+
+  execute:
+    # Phase 1: Analyze Issues
+    - phase: analyze
+      steps:
+        - read: health.json.issues
+        - sort_by_severity: critical > high > medium > low
+        - foreach:
+            item: issues
+            steps:
+              - locate: code_position
+              - analyze: root_cause
+              - determine: fix_strategy
+
+    # Phase 2: Attempt Fix
+    - phase: fix
+      steps:
+        - foreach:
+            item: issues
+            steps:
+              - record_attempt:
+                  issue: "${issue.id}"
+                  attempt: 1
+              - switch:
+                  case_e2e_failure:
+                    - analyze_error
+                    - fix_source_code
+                  case_security_vulnerability:
+                    - upgrade_dependency:
+                        language: "{language}"
+                  case_complexity:
+                    - refactor_code
+                  case_coverage:
+                    - add_tests
+                  case_type_error:
+                    - fix_types
+                  case_lint_error:
+                    - fix_lint
+              - run:
+                  command: "{commands.test}"
+              - check:
+                  condition: "fix_successful"
+                  on_success: mark_resolved
+                  on_fail: try_next_approach
+
+    # Phase 3: Decide Next
+    - phase: decide
+      steps:
+        - conditional:
+            condition: "all_issues_resolved"
+            steps:
+              - handoff: verifier
+          elif:
+            condition: "attempts < 3"
+            steps:
+              - retry_different_approach
+          else:
+              - set_human_action_needed:
+                  type: "fix_failed"
+                  message: "Unable to auto-fix after 3 attempts"
+              - pause
+
+    # Phase 4: Tech Debt (if no critical issues)
+    - phase: tech_debt
+      condition: "no_critical_issues"
+      steps:
+        - read: tech_debt_queue
+        - foreach:
+            item: tech_debt_items
+            steps:
+              - fix: item
+              - verify: no_new_issues
+
+  commit:
+    message: "fix: resolve {issue_types}"
+```
+
+---
+
+## State Transitions
+
+```yaml
+domain_states:
+  transitions:
+    - from: null
+      to: pending
+      trigger: "orchestrator creates domain"
+
+    - from: pending
+      to: in_progress
+      trigger: "builder starts development"
+
+    - from: in_progress
+      to: dev_complete
+      trigger: "builder finishes TDD cycle"
+
+    - from: dev_complete
+      to: verifying
+      trigger: "verifier starts validation"
+
+    - from: verifying
+      to: done
+      trigger: "verifier confirms all checks pass"
+      condition: "no issues"
+
+    - from: verifying
+      to: healing
+      trigger: "verifier finds issues"
+
+    - from: healing
+      to: verifying
+      trigger: "healer fixes issues"
+
+    - from: healing
+      to: blocked
+      trigger: "healer fails after 3 attempts"
+
+    - from: blocked
+      to: in_progress
+      trigger: "human removes blocker"
+
+  passes_transitions:
+    - from: false
+      to: true
+      authorized_agent: "verifier"
+      condition: "all checks pass"
+
+    - from: true
+      to: false
+      trigger: "regression detected"
+```
+
+---
+
+## Git Commit Templates
+
+```yaml
+commit_templates:
+  builder:
+    patterns:
+      - "feat: implement {domain_name}"
+      - "test: add tests for {domain_name}"
+      - "refactor: improve {domain_name}"
+    body: |
+      - Domain: {domain_id}
+      - Files: {files_created}
+      - Coverage: {coverage}%
+      - Retry count: {retry_count}
+
+  verifier:
+    pattern: "verify: {domain_name} health check"
+    body: |
+      - Health score: {health_score}
+      - Coverage: {coverage}%
+      - Issues: {issues_count}
+
+  healer:
+    patterns:
+      - "fix: resolve {issue_type}"
+      - "security: upgrade {dependency}"
+      - "refactor: reduce complexity in {file}"
+    body: |
+      - Issue: {issue_id}
+      - Approach: {fix_approach}
+      - Attempts: {attempt_count}
+
+  orchestrator:
+    patterns:
+      - "chore: initialize project"
+      - "chore: update queue status"
+    body: |
+      - Action: {action}
+      - Target: {target_agent}
+```
+
+---
+
+## Metrics Collection
+
+```yaml
+metrics:
+  per_session:
+    - session_id
+    - agent_type
+    - domain_id
+    - duration_seconds
+    - retry_count
+    - outcome
+    - knowledge_used
+    - tests_passed
+    - tests_failed
+    - lines_changed
+
+  per_domain:
+    - total_sessions
+    - total_retries
+    - time_to_complete
+    - knowledge_entries_created
+    - blockers_count
+    - health_score_final
+
+  knowledge_base:
+    - total_entries
+    - entries_by_type
+    - entries_by_agent
+    - average_usage_count
+    - average_helpfulness
+    - duplicate_rate
+```

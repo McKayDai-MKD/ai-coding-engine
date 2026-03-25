@@ -1,0 +1,68 @@
+{
+  "$schema": "./schemas/queue.schema.json",
+  "version": "1.0.0",
+
+  "currentTask": {
+    "id": "TASK-001",
+    "type": "domain",
+    "name": "用户认证域",
+    "description": "实现用户登录、注册、Token管理",
+    "status": "in_progress",
+    "priority": 1,
+    "startedAt": "2024-01-16T10:00:00Z",
+    "estimatedComplexity": "medium"
+  },
+
+  "pendingTasks": [
+    {
+      "id": "TASK-002",
+      "type": "domain",
+      "name": "实时聊天域",
+      "priority": 2,
+      "dependencies": ["TASK-001"],
+      "estimatedComplexity": "high"
+    },
+    {
+      "id": "TASK-003",
+      "type": "domain",
+      "name": "支付集成域",
+      "priority": 3,
+      "dependencies": ["TASK-001"],
+      "estimatedComplexity": "high"
+    },
+    {
+      "id": "TASK-004",
+      "type": "domain",
+      "name": "用户资料域",
+      "priority": 4,
+      "dependencies": ["TASK-001"],
+      "estimatedComplexity": "low"
+    },
+    {
+      "id": "TASK-005",
+      "type": "domain",
+      "name": "搜索功能域",
+      "priority": 5,
+      "dependencies": [],
+      "estimatedComplexity": "medium"
+    }
+  ],
+
+  "completedTasks": ["TASK-000"],
+
+  "humanActionNeeded": null,
+
+  "lastDecision": {
+    "action": "Builder",
+    "reason": "TASK-001 status is in_progress",
+    "timestamp": "2024-01-16T10:00:00Z"
+  },
+
+  "statistics": {
+    "totalTasks": 6,
+    "completed": 1,
+    "inProgress": 1,
+    "pending": 5,
+    "blocked": 0
+  }
+}

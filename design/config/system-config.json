@@ -1,0 +1,385 @@
+# Agent System Configuration
+
+> 面向大模型的系统配置文件
+
+---
+
+## System Overview
+
+```json
+{
+  "system": "TDD-MultiAgent-AICoding",
+  "version": "2.0.0",
+  "agents": ["orchestrator", "builder", "verifier", "healer"],
+  "workflow": "RED-GREEN-REFACTOR",
+  "knowledgeEnabled": true
+}
+```
+
+---
+
+## Decision Rules
+
+```json
+{
+  "rules": [
+    {
+      "id": "RULE-001",
+      "condition": "humanActionNeeded != null",
+      "action": "PAUSE",
+      "priority": 0,
+      "message": "Human action required"
+    },
+    {
+      "id": "RULE-002",
+      "condition": "health.score < 60",
+      "action": "DISPATCH healer",
+      "priority": 1,
+      "message": "Health score below threshold, dispatching Healer"
+    },
+    {
+      "id": "RULE-003",
+      "condition": "currentTask == null AND pendingTasks not empty",
+      "action": "SET_CURRENT_TASK and DISPATCH builder",
+      "priority": 2
+    },
+    {
+      "id": "RULE-004",
+      "condition": "currentTask.status == 'dev_complete'",
+      "action": "DISPATCH verifier",
+      "priority": 3
+    },
+    {
+      "id": "RULE-005",
+      "condition": "currentTask.status == 'verifying' AND issues found",
+      "action": "DISPATCH healer",
+      "priority": 4
+    },
+    {
+      "id": "RULE-006",
+      "condition": "currentTask.status == 'verifying' AND no issues",
+      "action": "MARK_DONE and NEXT_TASK",
+      "priority": 5
+    },
+    {
+      "id": "RULE-007",
+      "condition": "healer.retry_count >= 3 AND still failing",
+      "action": "BLOCK",
+      "blockDomain": true,
+      "escalate": true,
+      "message": "Domain blocked. Human intervention required."
+    },
+    {
+      "id": "RULE-008",
+      "condition": "ALL domains.passes = true",
+      "action": "COMPLETE",
+      "message": "All domains completed. Generate final report."
+    }
+  ]
+}
+```
+
+---
+
+## File Paths
+
+```json
+{
+  "paths": {
+    "queue": ".agent/queue.json",
+    "domains": ".agent/domains.json",
+    "health": ".agent/health.json",
+    "projectConfig": "project.config.json",
+    "sessions": ".agent/sessions/",
+    "knowledge": {
+      "index": ".agent/knowledge/index.json",
+      "technical": ".agent/knowledge/technical/",
+      "business": ".agent/knowledge/business/",
+      "decisions": ".agent/knowledge/decisions/",
+      "patterns": ".agent/knowledge/patterns/"
+    },
+    "tests": {
+      "e2e": "tests/e2e/",
+      "unit": "tests/unit/",
+      "integration": "tests/integration/"
+    },
+    "source": "src/"
+  }
+}
+```
+
+---
+
+## Domain Schema
+
+```json
+{
+  "$schema": "domain",
+  "properties": {
+    "id": { "type": "string", "pattern": "^DOMAIN-\\d{3}$" },
+    "taskId": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "status": {
+      "enum": ["pending", "in_progress", "dev_complete", "verifying", "healing", "done", "blocked"]
+    },
+    "passes": { "type": "boolean" },
+    "files": {
+      "type": "object",
+      "properties": {
+        "source": { "type": "array", "items": { "type": "string" } },
+        "tests": { "type": "array", "items": { "type": "string" } },
+        "docs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "coverage": { "type": "number" },
+        "complexity": { "type": "number" },
+        "lastScan": { "type": "string", "format": "date-time" }
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "properties": {
+          "phase": { "type": "string" },
+          "startedAt": { "type": "string", "format": "date-time" },
+          "endedAt": { "type": "string", "format": "date-time" },
+          "outcome": { "enum": ["success", "failure", "partial"] },
+          "retryCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "fixHistory": {
+      "type": "array",
+      "items": {
+        "properties": {
+          "issueId": { "type": "string" },
+          "attempt": { "type": "integer" },
+          "approach": { "type": "string" },
+          "result": { "enum": ["fixed", "failed"] }
+        }
+      }
+    },
+    "relatedKnowledge": {
+      "type": "array",
+      "items": {
+        "properties": {
+          "id": { "type": "string" },
+          "relevance": { "type": "string" }
+        }
+      }
+    },
+    "blockers": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["id", "name", "status", "passes"]
+}
+```
+
+---
+
+## Knowledge Trigger Config
+
+```json
+{
+  "triggers": [
+    {
+      "id": "TRIGGER-001",
+      "name": "high_retry",
+      "condition": "session.retry_count >= 2",
+      "knowledgeType": "technical",
+      "priority": "high"
+    },
+    {
+      "id": "TRIGGER-002",
+      "name": "critical_retry",
+      "condition": "session.retry_count >= 4",
+      "knowledgeType": "technical",
+      "priority": "critical"
+    },
+    {
+      "id": "TRIGGER-003",
+      "name": "rollback",
+      "condition": "git.reset_occurred = true",
+      "knowledgeType": "technical",
+      "priority": "critical"
+    },
+    {
+      "id": "TRIGGER-004",
+      "name": "test_pattern",
+      "condition": "same_test_fails_count >= 2",
+      "knowledgeType": "technical",
+      "priority": "medium"
+    },
+    {
+      "id": "TRIGGER-005",
+      "name": "human_escalation",
+      "condition": "escalation_triggered = true",
+      "knowledgeType": "decision",
+      "priority": "critical"
+    },
+    {
+      "id": "TRIGGER-006",
+      "name": "performance_regression",
+      "condition": "test_duration > baseline * 2",
+      "knowledgeType": "pattern",
+      "priority": "medium"
+    },
+    {
+      "id": "TRIGGER-007",
+      "name": "security_finding",
+      "condition": "security_issue_detected = true",
+      "knowledgeType": "technical",
+      "priority": "critical"
+    }
+  ]
+}
+```
+
+---
+
+## Knowledge Entry Schema
+
+```json
+{
+  "$schema": "knowledge_entry",
+  "properties": {
+    "id": { "type": "string", "pattern": "^(TEC|BUS|ADR|PAT)-\\d{3}$" },
+    "type": { "enum": ["technical", "business", "decision", "pattern"] },
+    "title": { "type": "string" },
+    "severity": { "enum": ["critical", "high", "medium", "low"] },
+
+    "problem": { "type": "string" },
+    "failedAttempts": {
+      "type": "array",
+      "items": {
+        "properties": {
+          "approach": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "solution": { "type": "string" },
+    "codeExample": { "type": "string" },
+    "lessonsLearned": { "type": "array", "items": { "type": "string" } },
+
+    "metadata": {
+      "sourceAgent": { "enum": ["orchestrator", "builder", "verifier", "healer"] },
+      "relatedDomains": { "type": "array", "items": { "type": "string" } },
+      "tags": { "type": "array", "items": { "type": "string" } },
+      "createdAt": { "type": "string", "format": "date-time" }
+    },
+
+    "metrics": {
+      "usageCount": { "type": "integer", "default": 0 },
+      "helpfulnessScore": { "type": "number", "minimum": 0, "maximum": 5 }
+    }
+  },
+  "required": ["id", "type", "title", "problem", "solution", "metadata"]
+}
+```
+
+---
+
+## Health Dimension Config
+
+```json
+{
+  "dimensions": {
+    "testHealth": {
+      "weight": 0.30,
+      "metrics": {
+        "unitCoverage": { "weight": 0.4, "target": 80 },
+        "integrationCoverage": { "weight": 0.2, "target": 60 },
+        "e2ePassRate": { "weight": 0.4, "target": 100 }
+      }
+    },
+    "security": {
+      "weight": 0.25,
+      "metrics": {
+        "criticalVulnerabilities": { "weight": 0.5, "target": 0, "critical": true },
+        "highVulnerabilities": { "weight": 0.3, "target": 0 },
+        "mediumVulnerabilities": { "weight": 0.2, "target": 3 }
+      }
+    },
+    "codeQuality": {
+      "weight": 0.20,
+      "metrics": {
+        "maxComplexity": { "weight": 0.3, "target": 15 },
+        "codeDuplication": { "weight": 0.2, "target": 3 },
+        "codeSmells": { "weight": 0.3, "target": 5 },
+        "unusedCode": { "weight": 0.2, "target": 5 }
+      }
+    },
+    "architecture": {
+      "weight": 0.15,
+      "metrics": {
+        "circularDependencies": { "weight": 0.4, "target": 0 },
+        "couplingScore": { "weight": 0.4, "target": 30 },
+        "architectureViolations": { "weight": 0.2, "target": 0 }
+      }
+    },
+    "performance": {
+      "weight": 0.10,
+      "metrics": {
+        "bundleSize": { "weight": 0.3, "target": 200 },
+        "firstContentfulPaint": { "weight": 0.4, "target": 2 },
+        "apiResponseP95": { "weight": 0.3, "target": 500 }
+      }
+    }
+  }
+}
+```
+
+---
+
+## Retry Policies
+
+```json
+{
+  "retryPolicies": {
+    "network": {
+      "maxAttempts": 3,
+      "baseDelay": 1000,
+      "maxDelay": 30000,
+      "strategy": "exponential"
+    },
+    "test": {
+      "maxAttempts": 1,
+      "strategy": "none"
+    },
+    "fix": {
+      "maxAttempts": 3,
+      "strategy": "different_approach"
+    },
+    "external": {
+      "maxAttempts": 5,
+      "baseDelay": 5000,
+      "strategy": "linear"
+    }
+  }
+}
+```
+
+---
+
+## Recovery Config
+
+```json
+{
+  "recovery": {
+    "autoRecover": true,
+    "backupBranch": "backup/auto-recovery",
+    "maxRecoveryAttempts": 2,
+    "notifyOnRecovery": true,
+    "stateFiles": [
+      ".agent/queue.json",
+      ".agent/domains.json",
+      ".agent/health.json"
+    ]
+  }
+}
+```

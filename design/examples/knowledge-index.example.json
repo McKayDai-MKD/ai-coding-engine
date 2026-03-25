@@ -1,0 +1,162 @@
+{
+  "$schema": "./schemas/knowledge-index.schema.json",
+  "version": "1.0.0",
+  "lastUpdated": "2024-01-16T15:30:00Z",
+
+  "statistics": {
+    "totalEntries": 4,
+    "byType": {
+      "technical": 2,
+      "business": 1,
+      "decision": 1,
+      "pattern": 0
+    },
+    "byAgent": {
+      "orchestrator": 1,
+      "builder": 2,
+      "verifier": 1
+    },
+    "averageHelpfulness": 4.1,
+    "totalUsage": 12
+  },
+
+  "entries": [
+    {
+      "id": "TEC-008",
+      "title": "JWT Token Storage Strategy",
+      "type": "technical",
+      "severity": "high",
+      "file": ".agent/knowledge/technical/TEC-008.md",
+
+      "summary": "Use httpOnly cookies instead of localStorage for JWT tokens to prevent XSS attacks",
+
+      "tags": ["security", "jwt", "authentication", "xss"],
+
+      "relatedDomains": ["DOMAIN-001"],
+
+      "metadata": {
+        "sourceAgent": "verifier",
+        "createdAt": "2024-01-15T14:00:00Z",
+        "triggerReason": "security_finding"
+      },
+
+      "metrics": {
+        "usageCount": 3,
+        "helpfulnessScore": 4.5
+      }
+    },
+
+    {
+      "id": "TEC-024",
+      "title": "WebSocket Connection Stability",
+      "type": "technical",
+      "severity": "high",
+      "file": ".agent/knowledge/technical/TEC-024.md",
+
+      "summary": "WebSocket needs heartbeat and exponential backoff reconnection to maintain stability",
+
+      "tags": ["websocket", "realtime", "connection", "reconnect"],
+
+      "relatedDomains": ["DOMAIN-002"],
+
+      "metadata": {
+        "sourceAgent": "builder",
+        "createdAt": "2024-01-16T11:00:00Z",
+        "triggerReason": "high_retry",
+        "retryCount": 3
+      },
+
+      "metrics": {
+        "usageCount": 2,
+        "helpfulnessScore": 4.0
+      }
+    },
+
+    {
+      "id": "BUS-001",
+      "title": "Order Amount Approval Threshold",
+      "type": "business",
+      "severity": "medium",
+      "file": ".agent/knowledge/business/BUS-001.md",
+
+      "summary": "Orders above 10000 CNY require manual approval from finance team",
+
+      "tags": ["order", "approval", "business-rule", "threshold"],
+
+      "relatedDomains": ["DOMAIN-003"],
+
+      "metadata": {
+        "sourceAgent": "builder",
+        "createdAt": "2024-01-16T09:00:00Z",
+        "triggerReason": "edge_case_discovered"
+      },
+
+      "metrics": {
+        "usageCount": 1,
+        "helpfulnessScore": 5.0
+      }
+    },
+
+    {
+      "id": "ADR-001",
+      "title": "PostgreSQL over MongoDB for Transaction Support",
+      "type": "decision",
+      "severity": "critical",
+      "file": ".agent/knowledge/decisions/ADR-001.md",
+
+      "summary": "Chose PostgreSQL for ACID transaction support required by payment features",
+
+      "tags": ["database", "postgresql", "mongodb", "transaction", "architecture"],
+
+      "relatedDomains": ["DOMAIN-001", "DOMAIN-003"],
+
+      "metadata": {
+        "sourceAgent": "orchestrator",
+        "createdAt": "2024-01-15T10:00:00Z",
+        "triggerReason": "architecture_decision"
+      },
+
+      "metrics": {
+        "usageCount": 4,
+        "helpfulnessScore": 4.0
+      }
+    }
+  ],
+
+  "searchIndex": {
+    "byTag": {
+      "security": ["TEC-008"],
+      "jwt": ["TEC-008"],
+      "authentication": ["TEC-008"],
+      "websocket": ["TEC-024"],
+      "realtime": ["TEC-024"],
+      "connection": ["TEC-024"],
+      "order": ["BUS-001"],
+      "approval": ["BUS-001"],
+      "business-rule": ["BUS-001"],
+      "database": ["ADR-001"],
+      "postgresql": ["ADR-001"],
+      "transaction": ["ADR-001", "TEC-024"],
+      "architecture": ["ADR-001"]
+    },
+
+    "byDomain": {
+      "DOMAIN-001": ["TEC-008", "ADR-001"],
+      "DOMAIN-002": ["TEC-024"],
+      "DOMAIN-003": ["BUS-001", "ADR-001"]
+    }
+  },
+
+  "recentEntries": [
+    {
+      "id": "TEC-024",
+      "title": "WebSocket Connection Stability",
+      "createdAt": "2024-01-16T11:00:00Z"
+    },
+    {
+      "id": "BUS-001",
+      "title": "Order Amount Approval Threshold",
+      "createdAt": "2024-01-16T09:00:00Z"
+    }
+  ]
+}

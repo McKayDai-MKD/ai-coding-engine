@@ -1,0 +1,277 @@
+import express, { Request, Response, NextFunction } from 'express';
+import { v4 as uuidv4 } from 'uuid';
+
+/**
+ * 创建路由器
+ */
+export function createApiRouter(): express.Router {
+  const router = express.Router();
+
+  // 健康检查
+  router.get('/health', (_req: Request, res: Response) => {
+    res.json({
+      success: true,
+      data: {
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        version: process.env['npm_package_version'] || '1.0.0',
+      },
+    });
+  });
+
+  // 项目状态
+  router.get('/project/status', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      // TODO: 从数据库获取项目状态
+      const status = {
+        healthScore: 85,
+        pendingTasks: 3,
+        currentTask: null,
+        domains: [],
+        lastUpdated: new Date().toISOString(),
+      };
+
+      res.json({
+        success: true,
+        data: status,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 任务队列
+  router.get('/tasks', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { limit = 20, offset = 0 } = req.query;
+
+      // TODO: 从数据库获取任务列表
+      const tasks: unknown[] = [];
+
+      res.json({
+        success: true,
+        data: {
+          tasks,
+          total: tasks.length,
+          limit: Number(limit),
+          offset: Number(offset),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 创建任务
+  router.post('/tasks', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { name, description, priority = 'medium', requirements } = req.body;
+
+      if (!name) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Task name is required',
+          },
+        });
+      }
+
+      const task = {
+        id: `TASK-${uuidv4().substring(0, 8).toUpperCase()}`,
+        name,
+        description: description || '',
+        status: 'pending',
+        priority,
+        requirements,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      // TODO: 保存到数据库
+
+      res.status(201).json({
+        success: true,
+        data: task,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 获取任务详情
+  router.get('/tasks/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      // TODO: 从数据库获取任务
+      const task = null;
+
+      if (!task) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Task not found',
+          },
+        });
+      }
+
+      res.json({
+        success: true,
+        data: task,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 更新任务
+  router.patch('/tasks/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      // TODO: 更新数据库中的任务
+
+      res.json({
+        success: true,
+        data: { id, ...updates },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 删除任务
+  router.delete('/tasks/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      // TODO: 从数据库删除任务
+
+      res.json({
+        success: true,
+        data: { id },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 域列表
+  router.get('/domains', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      // TODO: 从数据库获取域列表
+      const domains: unknown[] = [];
+
+      res.json({
+        success: true,
+        data: domains,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 健康报告
+  router.get('/health/report', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      // TODO: 从数据库获取健康报告
+      const report = {
+        overallScore: 85,
+        dimensions: {
+          testHealth: { score: 90, status: 'pass' },
+          security: { score: 85, status: 'pass' },
+          codeQuality: { score: 80, status: 'pass' },
+          architecture: { score: 85, status: 'pass' },
+          performance: { score: 85, status: 'pass' },
+        },
+        issues: [],
+        lastUpdated: new Date().toISOString(),
+      };
+
+      res.json({
+        success: true,
+        data: report,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Agent 会话列表
+  router.get('/sessions', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { limit = 50, offset = 0 } = req.query;
+
+      // TODO: 从数据库获取会话列表
+      const sessions: unknown[] = [];
+
+      res.json({
+        success: true,
+        data: {
+          sessions,
+          total: sessions.length,
+          limit: Number(limit),
+          offset: Number(offset),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 处理人类介入
+  router.post('/human-action/:actionId', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { actionId } = req.params;
+      const { action } = req.body;
+
+      // TODO: 处理人类介入响应
+      // action: 'approve' | 'reject' | 'clarify'
+
+      res.json({
+        success: true,
+        data: {
+          actionId,
+          action,
+          processedAt: new Date().toISOString(),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 启动/停止系统
+  router.post('/system/control', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { action } = req.body;
+
+      if (!['start', 'pause', 'resume', 'stop'].includes(action)) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Invalid action. Must be start, pause, resume, or stop',
+          },
+        });
+      }
+
+      // TODO: 执行系统控制
+
+      res.json({
+        success: true,
+        data: {
+          action,
+          timestamp: new Date().toISOString(),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  return router;
+}
