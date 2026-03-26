@@ -101,6 +101,31 @@ class WorkflowService {
 
     return { success: overallSuccess, steps };
   }
+
+  async executeBuildVerify(options: {
+    requirement: string;
+    language: string;
+  }): Promise<{ buildResult: any; verifyResult: any }> {
+    const { createBuilderAgent } = require('../agents/builder.agent');
+    const { createVerifierAgent } = require('../agents/verifier.agent');
+
+    const builder = createBuilderAgent();
+    const verifier = createVerifierAgent();
+
+    const buildResult = await builder.build({
+      taskId: 'integration-test',
+      requirement: options.requirement,
+      language: options.language,
+      context: {},
+    });
+
+    const verifyResult = await verifier.verify({
+      runTests: true,
+      runLint: true,
+    });
+
+    return { buildResult, verifyResult };
+  }
 }
 
 /**
