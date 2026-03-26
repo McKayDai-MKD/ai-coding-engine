@@ -22,9 +22,10 @@ describe('useApi', () => {
 
   describe('数据获取', () => {
     it('应该成功获取数据', async () => {
+      // API 返回格式: { success: true, data: { ... } }
       global.fetch = jest.fn().mockResolvedValue({
         ok: true,
-        json: () => Promise.resolve({ status: 'ok' }),
+        json: () => Promise.resolve({ success: true, data: { status: 'ok' } }),
       });
 
       const { result } = renderHook(() => useApi('/api/health'));
@@ -33,6 +34,7 @@ describe('useApi', () => {
         expect(result.current.loading).toBe(false);
       });
 
+      // useApi 会提取 data 字段
       expect(result.current.data).toEqual({ status: 'ok' });
       expect(result.current.error).toBeNull();
     });
