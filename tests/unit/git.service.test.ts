@@ -58,4 +58,15 @@ describe('GitService', () => {
       expect(result.commitHash).toBeDefined();
     });
   });
+
+  describe('分支管理', () => {
+    it('应该创建新分支', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const result = await git.createBranch('test-branch-' + Date.now());
+
+      expect(result.success).toBe(true);
+    });
+  });
 });
