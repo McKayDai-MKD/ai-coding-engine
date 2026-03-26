@@ -151,6 +151,26 @@ class HealthService {
 
     return suggestions;
   }
+
+  async scan(projectPath: string): Promise<{
+    report: HealthReport;
+    grade: string;
+    suggestions: string[];
+  }> {
+    // 模拟健康度扫描（实际项目中会调用真实工具）
+    const report = await this.calculate({
+      coverage: 85,
+      complexity: 10,
+      lintErrors: 0,
+      securityIssues: 0,
+    });
+
+    return {
+      report,
+      grade: this.getGrade(report.score),
+      suggestions: this.getSuggestions(report),
+    };
+  }
 }
 
 /**

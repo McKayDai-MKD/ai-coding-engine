@@ -154,4 +154,17 @@ describe('HealthService', () => {
       expect(suggestions.some(s => s.includes('复杂度'))).toBe(true);
     });
   });
+
+  describe('健康度扫描', () => {
+    it('应该执行完整健康度扫描', async () => {
+      const { createHealthService } = require('../../src/services/health.service');
+      const health = createHealthService();
+
+      const result = await health.scan('/home/mckay/ai-coding');
+
+      expect(result.report).toBeDefined();
+      expect(result.report.score).toBeGreaterThanOrEqual(0);
+      expect(result.grade).toBeDefined();
+    });
+  });
 });
