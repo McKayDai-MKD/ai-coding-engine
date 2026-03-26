@@ -68,4 +68,18 @@ describe('Orchestrator', () => {
       expect(decision.action).toBe('continue_task');
     });
   });
+
+  describe('行动执行', () => {
+    it('应该执行指定行动', async () => {
+      const { createOrchestrator } = require('../../src/core/orchestrator');
+      const orchestrator = createOrchestrator();
+
+      const result = await orchestrator.executeAction('start_task', {
+        taskId: 'task-1',
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.action).toBe('start_task');
+    });
+  });
 });

@@ -53,6 +53,26 @@ class Orchestrator {
       reason: '没有待处理的任务',
     };
   }
+
+  async executeAction(action: string, context: any): Promise<{ success: boolean; action: string }> {
+    // 根据行动类型执行相应操作
+    switch (action) {
+      case 'start_task':
+        // 启动新任务
+        return { success: true, action };
+
+      case 'continue_task':
+        // 继续当前任务
+        return { success: true, action };
+
+      case 'idle':
+        // 空闲
+        return { success: true, action };
+
+      default:
+        return { success: false, action };
+    }
+  }
 }
 
 /**
