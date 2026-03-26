@@ -101,7 +101,7 @@ export function TaskDetail() {
       <div className="task-detail__agents">
         <h2>Agent 执行流程</h2>
         <div className="agent-flow">
-          {data?.agents.map((agent, index) => (
+          {(data?.agents || []).map((agent, index) => (
             <div key={index} className={`agent-flow__item agent-flow__item--${agent.status}`}>
               <span className="agent-flow__icon">{getAgentIcon(agent.status)}</span>
               <div className="agent-flow__content">
@@ -121,7 +121,7 @@ export function TaskDetail() {
       <div className="task-detail__logs">
         <h2>执行日志</h2>
         <div className="log-stream">
-          {data?.logs.map((log, index) => (
+          {(data?.logs || []).map((log, index) => (
             <div key={index} className="log-entry">
               <span className="log-entry__time">[{log.time}]</span>
               <span className="log-entry__agent">{log.agent}:</span>

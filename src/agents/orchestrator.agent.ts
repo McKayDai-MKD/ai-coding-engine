@@ -70,24 +70,78 @@ export class OrchestratorAgent {
 
   /**
    * 初始化默认决策规则
+   *
+   * 规则优先级（从高到低）:
+   * 1. 人类介入检查 (priority: 2000)
+   * 2. 任务阻塞状态检查 (priority: 1500)
+   * 3. 系统健康度检查 (priority: 1000)
+   * 4. 高错误率检查 (priority: 900)
+   * 5. 任务状态路由 (priority: 800)
+   * 6. Domain 状态路由 (priority: 700)
+   * 7. 高优先级任务 (priority: 500)
+   * 8. 默认路由 (priority: 1)
    */
   private initializeDefaultRules(): void {
-    // 规则1: 系统健康度检查
+    // 规则1: 人类介入检查（最高优先级）
     this.rules.push({
-      id: 'health-check',
-      name: 'System Health Check',
-      condition: (ctx) => ctx.systemHealth.overallScore < 0.5,
+      id: 'human-action-check',
+      name: 'Human Action Required',
+      condition: (ctx) => ctx.humanActionNeeded?.required === true,
       action: (ctx) => ({
         id: this.generateId(),
         type: 'pause' as DecisionType,
         agent: 'orchestrator' as AgentTypeString,
-        reason: `System health is low (${ctx.systemHealth.overallScore.toFixed(2)}). Pausing to prevent errors.`,
+        reason: `Human action required: ${ctx.humanActionNeeded?.title || 'Unknown reason'}`,
         confidence: 1.0,
         targetId: ctx.task.taskId,
-        message: 'System health check triggered pause',
+        message: 'Waiting for human intervention',
         suggestedActions: [
-          { action: 'Check system resources', priority: 'high' },
-          { action: 'Review error logs', priority: 'high' },
+          { action: 'Review and respond to human action request', priority: 'critical' },
+        ],
+        timestamp: new Date().toISOString(),
+      }),
+      priority: 2000,
+      enabled: true,
+    });
+
+    // 规则2: 任务阻塞状态检查
+    this.rules.push({
+      id: 'task-blocked-check',
+      name: 'Task Blocked Check',
+      condition: (ctx) => ctx.task.status === 'blocked',
+      action: (ctx) => ({
+        id: this.generateId(),
+        type: 'pause' as DecisionType,
+        agent: 'orchestrator' as AgentTypeString,
+        reason: `Task is blocked, waiting for blocker to be resolved`,
+        confidence: 1.0,
+        targetId: ctx.task.taskId,
+        message: 'Task is blocked',
+        suggestedActions: [
+          { action: 'Resolve blocker before continuing', priority: 'high' },
+        ],
+        timestamp: new Date().toISOString(),
+      }),
+      priority: 1500,
+      enabled: true,
+    });
+
+    // 规则3: 系统健康度检查 - 当 health.score < 60% 时调度 Healer
+    this.rules.push({
+      id: 'health-check',
+      name: 'System Health Check',
+      condition: (ctx) => ctx.systemHealth.overallScore < 0.6,
+      action: (ctx) => ({
+        id: this.generateId(),
+        type: 'route_task' as DecisionType,
+        agent: 'healer' as AgentTypeString,
+        reason: `System health is low (${(ctx.systemHealth.overallScore * 100).toFixed(0)}%), scheduling Healer to fix technical debt`,
+        confidence: 1.0,
+        targetId: ctx.task.taskId,
+        message: 'Low health score triggered Healer scheduling',
+        suggestedActions: [
+          { action: 'Review health report', priority: 'high' },
+          { action: 'Fix critical issues first', priority: 'high' },
         ],
         timestamp: new Date().toISOString(),
       }),
@@ -95,7 +149,7 @@ export class OrchestratorAgent {
       enabled: true,
     });
 
-    // 规则2: 高错误率检查
+    // 规则4: 高错误率检查
     this.rules.push({
       id: 'error-rate-check',
       name: 'High Error Rate Check',
@@ -118,7 +172,78 @@ export class OrchestratorAgent {
       enabled: true,
     });
 
-    // 规则3: 高优先级任务
+    // 规则5: 任务状态路由
+    this.rules.push({
+      id: 'task-status-routing',
+      name: 'Task Status Routing',
+      condition: (ctx) => ['verifying', 'healing', 'dev_complete'].includes(ctx.task.status || ''),
+      action: (ctx) => {
+        const statusToAgent: Record<string, AgentTypeString> = {
+          'verifying': 'verifier',
+          'healing': 'healer',
+          'dev_complete': 'verifier',
+        };
+        const agent = statusToAgent[ctx.task.status || ''] || 'builder';
+        return {
+          id: this.generateId(),
+          type: 'route_task' as DecisionType,
+          agent,
+          reason: `Task status '${ctx.task.status}' routed to ${agent}`,
+          confidence: 0.95,
+          targetId: ctx.task.taskId,
+          message: `Task routed based on status: ${ctx.task.status}`,
+          suggestedActions: [
+            { action: 'Continue with appropriate agent', priority: 'high' },
+          ],
+          timestamp: new Date().toISOString(),
+        };
+      },
+      priority: 800,
+      enabled: true,
+    });
+
+    // 规则6: Domain 状态路由
+    this.rules.push({
+      id: 'domain-status-routing',
+      name: 'Domain Status Routing',
+      condition: (ctx) => ctx.domain !== undefined,
+      action: (ctx) => {
+        // 检查依赖是否满足
+        if (ctx.domain?.status === 'pending' && !ctx.domain.dependenciesMet) {
+          return {
+            id: this.generateId(),
+            type: 'pause' as DecisionType,
+            agent: 'orchestrator' as AgentTypeString,
+            reason: `Domain dependencies not met: ${ctx.domain.dependencies.join(', ')}`,
+            confidence: 1.0,
+            targetId: ctx.task.taskId,
+            message: 'Waiting for domain dependencies',
+            suggestedActions: [
+              { action: 'Complete dependent domains first', priority: 'high' },
+            ],
+            timestamp: new Date().toISOString(),
+          };
+        }
+        // 依赖满足，调度 Builder
+        return {
+          id: this.generateId(),
+          type: 'route_task' as DecisionType,
+          agent: 'builder' as AgentTypeString,
+          reason: `Domain '${ctx.domain?.id}' ready for development`,
+          confidence: 0.9,
+          targetId: ctx.task.taskId,
+          message: 'Domain dependencies satisfied, routing to Builder',
+          suggestedActions: [
+            { action: 'Begin domain development', priority: 'medium' },
+          ],
+          timestamp: new Date().toISOString(),
+        };
+      },
+      priority: 700,
+      enabled: true,
+    });
+
+    // 规则7: 高优先级任务
     this.rules.push({
       id: 'priority-escalation',
       name: 'High Priority Escalation',
@@ -140,7 +265,7 @@ export class OrchestratorAgent {
       enabled: true,
     });
 
-    // 规则4: 默认路由
+    // 规则8: 默认路由
     this.rules.push({
       id: 'default-route',
       name: 'Default Task Routing',

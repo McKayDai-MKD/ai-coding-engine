@@ -38,6 +38,10 @@ jest.mock('../src/components/AgentList', () => ({
   AgentList: () => <div>AgentList</div>,
 }));
 
+jest.mock('../src/components/AgentDetail', () => ({
+  AgentDetail: () => <div>AgentDetail</div>,
+}));
+
 jest.mock('../src/components/HealthStatus', () => ({
   HealthStatus: () => <div>HealthStatus</div>,
 }));

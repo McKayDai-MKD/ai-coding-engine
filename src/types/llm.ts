@@ -86,7 +86,9 @@ export type StreamCallback = (event: StreamEvent) => void;
  */
 export interface LLMServiceConfig {
   anthropicApiKey?: string;
+  anthropicBaseUrl?: string;  // 自定义 API endpoint
   openaiApiKey?: string;
+  openaiBaseUrl?: string;     // 自定义 API endpoint
   defaultProvider: LLMProvider;
   defaultModel: string;
   defaultMaxTokens: number;

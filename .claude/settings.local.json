@@ -29,7 +29,11 @@
       "Bash(kill 1922074)",
       "Bash(kill 2001918)",
       "Bash(docker run:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(docker exec:*)",
+      "Bash(for task:*)",
+      "Bash(do curl:*)",
+      "Bash(jq '[.data.tasks[] | select\\(.status == \"\"\"\"blocked\"\"\"\"\\)] | length')"
     ]
   }
 }

@@ -4,7 +4,7 @@
  * 提供通用的 API 数据获取功能
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 interface ApiResponse<T> {
   success: boolean;
@@ -15,6 +15,7 @@ interface UseApiResult<T> {
   data: T | null;
   loading: boolean;
   error: Error | null;
+  refetch: () => void;
 }
 
 export function useApi<T = unknown>(url: string): UseApiResult<T> {
@@ -22,28 +23,29 @@ export function useApi<T = unknown>(url: string): UseApiResult<T> {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(url);
+  const fetchData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(url);
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const json: ApiResponse<T> = await response.json();
-        setData(json.data);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err : new Error(String(err)));
-        setData(null);
-      } finally {
-        setLoading(false);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
-    };
 
-    fetchData();
+      const json: ApiResponse<T> = await response.json();
+      setData(json.data);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error(String(err)));
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
   }, [url]);
 
-  return { data, loading, error };
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { data, loading, error, refetch: fetchData };
 }

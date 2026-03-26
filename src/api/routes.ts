@@ -1,5 +1,12 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
+import { Database } from '../db/database';
+import { TaskRepository } from '../db/repositories/task.repository';
+import { SessionRepository } from '../db/repositories/session.repository';
+import { HumanActionRepository } from '../db/repositories/human-action.repository';
+import { HumanActionService } from '../services/human-action.service';
+import { LLMService } from '../services/llm.service';
+import { Status } from '../types';
 
 /**
  * 任务类型
@@ -36,11 +43,6 @@ interface Session {
   createdAt: string;
   updatedAt: string;
 }
-
-/**
- * 内存任务存储（开发阶段）
- */
-const taskStore: Map<string, Task> = new Map();
 
 /**
  * 内存 Agent 存储（开发阶段）
@@ -80,35 +82,42 @@ export function createApiRouter(): express.Router {
   });
 
   // Dashboard 数据
-  router.get('/dashboard', (_req: Request, res: Response) => {
-    const agents = Array.from(agentStore.values());
-    const tasks = Array.from(taskStore.values());
+  router.get('/dashboard', async (_req: Request, res: Response) => {
+    try {
+      const db = Database.getInstance();
+      const taskRepo = new TaskRepository(db);
 
-    const memoryUsage = process.memoryUsage();
+      const agents = Array.from(agentStore.values());
+      const stats = await taskRepo.getStatistics();
 
-    const dashboardData = {
-      status: 'healthy',
-      agents: {
-        active: agents.filter(a => a.status === 'running').length,
-        total: agents.length,
-      },
-      tasks: {
-        pending: tasks.filter(t => t.status === 'pending').length,
-        running: tasks.filter(t => t.status === 'running').length,
-        completed: tasks.filter(t => t.status === 'completed').length,
-      },
-      memory: {
-        used: Math.round(memoryUsage.heapUsed / 1024 / 1024) + 'MB',
-        total: Math.round(memoryUsage.heapTotal / 1024 / 1024) + 'MB',
-      },
-      uptime: process.uptime(),
-      timestamp: new Date().toISOString(),
-    };
+      const memoryUsage = process.memoryUsage();
+
+      const dashboardData = {
+        status: 'healthy',
+        agents: {
+          active: agents.filter(a => a.status === 'running').length,
+          total: agents.length,
+        },
+        tasks: {
+          pending: stats.pending,
+          running: stats.inProgress,
+          completed: stats.completed,
+        },
+        memory: {
+          used: Math.round(memoryUsage.heapUsed / 1024 / 1024) + 'MB',
+          total: Math.round(memoryUsage.heapTotal / 1024 / 1024) + 'MB',
+        },
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+      };
 
     res.json({
-      success: true,
-      data: dashboardData,
-    });
+        success: true,
+        data: dashboardData,
+      });
+    } catch (error) {
+      res.status(500).json({ success: false, error: 'Failed to get dashboard data' });
+    }
   });
 
   // 项目状态
@@ -137,14 +146,15 @@ export function createApiRouter(): express.Router {
     try {
       const { limit = 20, offset = 0 } = req.query;
 
-      const allTasks = Array.from(taskStore.values());
-      const tasks = allTasks.slice(Number(offset), Number(offset) + Number(limit));
+      const db = Database.getInstance();
+      const taskRepo = new TaskRepository(db);
+      const tasks = await taskRepo.findByFilter({});
 
       res.json({
         success: true,
         data: {
-          tasks,
-          total: allTasks.length,
+          tasks: tasks.slice(Number(offset), Number(offset) + Number(limit)),
+          total: tasks.length,
           limit: Number(limit),
           offset: Number(offset),
         },
@@ -157,7 +167,7 @@ export function createApiRouter(): express.Router {
   // 创建任务
   router.post('/tasks', async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { name, description, priority = 'medium', requirements } = req.body;
+      const { name, description, priority = 2, type = 'domain' } = req.body;
 
       if (!name) {
         return res.status(400).json({
@@ -169,18 +179,15 @@ export function createApiRouter(): express.Router {
         });
       }
 
-      const task: Task = {
-        id: `TASK-${uuidv4().substring(0, 8).toUpperCase()}`,
+      const db = Database.getInstance();
+      const taskRepo = new TaskRepository(db);
+
+      const task = await taskRepo.create({
         name,
         description: description || '',
-        status: 'pending',
-        priority,
-        requirements,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-
-      taskStore.set(task.id, task);
+        priority: typeof priority === 'number' ? priority : (priority === 'high' ? 1 : priority === 'low' ? 3 : 2),
+        type,
+      });
 
       res.status(201).json({
         success: true,
@@ -196,8 +203,65 @@ export function createApiRouter(): express.Router {
     try {
       const { id } = req.params;
 
-      const task = taskStore.get(id);
+      const db = Database.getInstance();
+      const taskRepo = new TaskRepository(db);
+      const sessionRepo = new SessionRepository(db);
 
+      const task = await taskRepo.findById(id);
+
+      if (!task) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Task not found',
+          },
+        });
+      }
+
+      // 获取任务的执行会话
+      const sessions = await sessionRepo.getSessionsByTaskId(id);
+
+      // 转换为前端需要的格式
+      const agents = sessions.map(session => ({
+        type: session.agentType,
+        status: session.outcome === 'success' ? 'completed' :
+                session.outcome === 'failure' ? 'error' :
+                session.outcome === 'partial' ? 'running' : 'pending',
+        message: session.message,
+        timestamp: session.endedAt || session.startedAt,
+      }));
+
+      // 转换为日志格式
+      const logs = sessions.map(session => ({
+        time: new Date(session.startedAt).toLocaleTimeString('zh-CN'),
+        agent: session.agentType,
+        message: session.message,
+      }));
+
+      res.json({
+        success: true,
+        data: {
+          ...task,
+          agents,
+          logs,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 更新任务
+  router.patch('/tasks/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const db = Database.getInstance();
+      const taskRepo = new TaskRepository(db);
+
+      const task = await taskRepo.update(id, updates);
       if (!task) {
         return res.status(404).json({
           success: false,
@@ -217,47 +281,16 @@ export function createApiRouter(): express.Router {
     }
   });
 
-  // 更新任务
-  router.patch('/tasks/:id', async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { id } = req.params;
-      const updates = req.body;
-
-      const task = taskStore.get(id);
-      if (!task) {
-        return res.status(404).json({
-          success: false,
-          error: {
-            code: 'NOT_FOUND',
-            message: 'Task not found',
-          },
-        });
-      }
-
-      const updatedTask = {
-        ...task,
-        ...updates,
-        updatedAt: new Date().toISOString(),
-      };
-
-      taskStore.set(id, updatedTask);
-
-      res.json({
-        success: true,
-        data: updatedTask,
-      });
-    } catch (error) {
-      next(error);
-    }
-  });
-
   // 更新任务状态
   router.patch('/tasks/:id/status', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
 
-      const task = taskStore.get(id);
+      const db = Database.getInstance();
+      const taskRepo = new TaskRepository(db);
+
+      const task = await taskRepo.update(id, { status });
       if (!task) {
         return res.status(404).json({
           success: false,
@@ -268,17 +301,9 @@ export function createApiRouter(): express.Router {
         });
       }
 
-      const updatedTask = {
-        ...task,
-        status,
-        updatedAt: new Date().toISOString(),
-      };
-
-      taskStore.set(id, updatedTask);
-
       res.json({
         success: true,
-        data: updatedTask,
+        data: task,
       });
     } catch (error) {
       next(error);
@@ -290,7 +315,10 @@ export function createApiRouter(): express.Router {
     try {
       const { id } = req.params;
 
-      const deleted = taskStore.delete(id);
+      const db = Database.getInstance();
+      const taskRepo = new TaskRepository(db);
+
+      const deleted = await taskRepo.deleteById(id);
 
       if (!deleted) {
         return res.status(404).json({
@@ -708,6 +736,391 @@ ai_coding_uptime_seconds ${Math.floor(process.uptime())}
 
     res.set('Content-Type', 'text/plain');
     res.send(prometheusMetrics);
+  });
+
+  // 系统日志列表
+  router.get('/logs', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { limit = 100 } = req.query;
+
+      const db = Database.getInstance();
+      const sessionRepo = new SessionRepository(db);
+
+      const sessions = await sessionRepo.getRecentSessions(Number(limit));
+
+      // 转换为日志格式
+      const logs = sessions.map(session => ({
+        id: session.id,
+        level: session.outcome === 'success' ? 'info' :
+               session.outcome === 'failure' ? 'error' : 'warn',
+        message: `[${session.agentType}] ${session.message}`,
+        timestamp: session.startedAt,
+        taskId: session.taskId,
+        agentType: session.agentType,
+      }));
+
+      res.json({
+        success: true,
+        data: {
+          logs,
+          total: logs.length,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // LLM 测试接口
+  router.post('/llm/test', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { message = '你好，请简单介绍一下你自己' } = req.body;
+
+      const llmService = new LLMService();
+
+      const result = await llmService.complete([
+        { role: 'user', content: message }
+      ]);
+
+      if (result.success) {
+        res.json({
+          success: true,
+          data: {
+            content: result.data.content,
+            model: result.data.model,
+            usage: result.data.usage,
+          },
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          error: result.error,
+        });
+      }
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // LLM 配置状态
+  router.get('/llm/config', (_req: Request, res: Response) => {
+    res.json({
+      success: true,
+      data: {
+        provider: 'anthropic',
+        model: process.env['ANTHROPIC_MODEL'] || 'glm-5',
+        baseUrl: process.env['ANTHROPIC_BASE_URL'] ? '(configured)' : '(default)',
+        apiKey: process.env['ANTHROPIC_API_KEY'] ? '(configured)' : '(not set)',
+      },
+    });
+  });
+
+  // ============================================================
+  // Human Action API - 人类介入接口
+  // ============================================================
+
+  // 获取所有待处理的人类介入请求
+  router.get('/human-actions', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { limit = 50, offset = 0 } = req.query;
+
+      const db = Database.getInstance();
+      const actionRepo = new HumanActionRepository(db);
+      const taskRepo = new TaskRepository(db);
+      const sessionRepo = new SessionRepository(db);
+      const service = new HumanActionService(actionRepo, taskRepo, sessionRepo);
+
+      const actions = await service.getPendingActions();
+
+      // 获取每个 action 关联的任务信息
+      const actionsWithTask = await Promise.all(
+        actions.map(async (action) => {
+          if (action.taskId) {
+            const task = await taskRepo.findById(action.taskId);
+            return {
+              ...action,
+              taskName: task?.name || null,
+              taskDescription: task?.description || null,
+            };
+          }
+          return { ...action, taskName: null, taskDescription: null };
+        })
+      );
+
+      res.json({
+        success: true,
+        data: {
+          actions: actionsWithTask.slice(Number(offset), Number(offset) + Number(limit)),
+          total: actions.length,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 获取单个介入请求详情
+  router.get('/human-actions/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const db = Database.getInstance();
+      const actionRepo = new HumanActionRepository(db);
+      const taskRepo = new TaskRepository(db);
+      const sessionRepo = new SessionRepository(db);
+      const service = new HumanActionService(actionRepo, taskRepo, sessionRepo);
+
+      const action = await service.getActionById(id);
+
+      if (!action) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Human action not found',
+          },
+        });
+      }
+
+      // 获取关联的任务信息
+      let taskInfo: { name: string; description: string } | null = null;
+      if (action.taskId) {
+        const task = await taskRepo.findById(action.taskId);
+        if (task) {
+          taskInfo = {
+            name: task.name,
+            description: task.description,
+          };
+        }
+      }
+
+      res.json({
+        success: true,
+        data: {
+          ...action,
+          taskName: taskInfo ? taskInfo.name : null,
+          taskDescription: taskInfo ? taskInfo.description : null,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 创建新的人类介入请求
+  router.post('/human-actions', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { taskId, type, title, description, options, defaultOption } = req.body;
+
+      // 验证必填字段
+      if (!type || !title) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'type and title are required',
+          },
+        });
+      }
+
+      // 验证类型
+      const validTypes = ['choice', 'input', 'resource', 'decision', 'clarification', 'fix_failed'];
+      if (!validTypes.includes(type)) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: `Invalid type. Must be one of: ${validTypes.join(', ')}`,
+          },
+        });
+      }
+
+      const db = Database.getInstance();
+      const actionRepo = new HumanActionRepository(db);
+      const taskRepo = new TaskRepository(db);
+      const sessionRepo = new SessionRepository(db);
+      const service = new HumanActionService(actionRepo, taskRepo, sessionRepo);
+
+      const action = await service.createAction({
+        taskId,
+        type,
+        title,
+        description,
+        options,
+        defaultOption,
+      });
+
+      res.status(201).json({
+        success: true,
+        data: action,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 响应介入请求
+  router.post('/human-actions/:id/respond', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const { responseType, selectedOption, inputValue, resourceValue, notes } = req.body;
+
+      // 验证必填字段
+      if (!responseType) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'responseType is required',
+          },
+        });
+      }
+
+      const db = Database.getInstance();
+      const actionRepo = new HumanActionRepository(db);
+      const taskRepo = new TaskRepository(db);
+      const sessionRepo = new SessionRepository(db);
+      const service = new HumanActionService(actionRepo, taskRepo, sessionRepo);
+
+      try {
+        const result = await service.respond(id, {
+          responseType,
+          selectedOption,
+          inputValue,
+          resourceValue,
+          notes,
+        });
+
+        res.json({
+          success: true,
+          data: result,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.message.includes('已经被响应')) {
+          return res.status(409).json({
+            success: false,
+            error: {
+              code: 'CONFLICT',
+              message: err.message,
+            },
+          });
+        }
+        if (err instanceof Error && err.message.includes('不存在')) {
+          return res.status(404).json({
+            success: false,
+            error: {
+              code: 'NOT_FOUND',
+              message: err.message,
+            },
+          });
+        }
+        throw err;
+      }
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 获取任务相关的介入请求
+  router.get('/human-actions/task/:taskId', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { taskId } = req.params;
+
+      const db = Database.getInstance();
+      const actionRepo = new HumanActionRepository(db);
+      const taskRepo = new TaskRepository(db);
+      const sessionRepo = new SessionRepository(db);
+      const service = new HumanActionService(actionRepo, taskRepo, sessionRepo);
+
+      const actions = await service.getActionsByTaskId(taskId);
+
+      res.json({
+        success: true,
+        data: {
+          actions,
+          total: actions.length,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 废弃任务（标记任务为 cancelled 并关闭介入请求）
+  router.post('/human-actions/:id/discard', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const db = Database.getInstance();
+      const actionRepo = new HumanActionRepository(db);
+      const taskRepo = new TaskRepository(db);
+      const sessionRepo = new SessionRepository(db);
+      const service = new HumanActionService(actionRepo, taskRepo, sessionRepo);
+
+      const action = await actionRepo.findById(id);
+      if (!action) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Human action not found',
+          },
+        });
+      }
+
+      // 标记介入请求为已响应
+      await actionRepo.respond(id, {
+        responseType: 'system',
+        responseValue: 'discarded',
+      });
+
+      // 如果有关联任务，将其标记为 cancelled
+      if (action.taskId) {
+        await taskRepo.update(action.taskId, { status: Status.CANCELLED });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          message: '任务已废弃',
+          actionId: id,
+          taskId: action.taskId,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 延后处理（保持请求状态但关闭弹窗）
+  router.post('/human-actions/:id/defer', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const db = Database.getInstance();
+      const actionRepo = new HumanActionRepository(db);
+
+      const action = await actionRepo.findById(id);
+      if (!action) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Human action not found',
+          },
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          message: '已延后处理',
+          actionId: id,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
   });
 
   return router;

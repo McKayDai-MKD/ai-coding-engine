@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
-      MYSQL_DATABASE: ${DB_NAME:-ai_coding}
+      MYSQL_DATABASE: ${DB_NAME:-ai_coding_engine}
       MYSQL_USER: ${DB_USER:-ai_coding}
       MYSQL_PASSWORD: ${DB_PASSWORD:-ai_coding_password}
     volumes:
@@ -53,12 +53,14 @@ services:
       HOST: 0.0.0.0
       DB_HOST: mysql
       DB_PORT: 3306
-      DB_NAME: ${DB_NAME:-ai_coding}
+      DB_NAME: ${DB_NAME:-ai_coding_engine}
       DB_USER: ${DB_USER:-ai_coding}
       DB_PASSWORD: ${DB_PASSWORD:-ai_coding_password}
       REDIS_HOST: redis
       REDIS_PORT: 6379
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-https://coding.dashscope.aliyuncs.com/apps/anthropic}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-glm-5}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GATES_CONFIG: ${GATES_CONFIG:-{"coverage":80,"complexity":15,"security":"high","e2e":true}}
     ports:

@@ -61,13 +61,60 @@ export interface AgentCapability {
 export interface TaskContext {
   taskId: ID;
   taskType: string;
-  description: string;
+  description?: string;
   priority: number;
-  complexity: 'low' | 'medium' | 'high';
-  dependencies: ID[];
+  complexity?: 'low' | 'medium' | 'high';
+  dependencies?: ID[];
   requiredSkills: string[];
   deadline?: Timestamp;
   metadata?: Record<string, unknown>;
+  status?: TaskStatus;
+}
+
+/**
+ * 任务状态（扩展）
+ */
+export type TaskStatus =
+  | 'pending'
+  | 'in_progress'
+  | 'dev_complete'
+  | 'verifying'
+  | 'healing'
+  | 'done'
+  | 'failed'
+  | 'blocked'
+  | 'cancelled';
+
+/**
+ * Domain 上下文
+ */
+export interface DomainContext {
+  id: ID;
+  status: DomainStatus;
+  dependencies: ID[];
+  dependenciesMet: boolean;
+}
+
+/**
+ * Domain 状态
+ */
+export type DomainStatus =
+  | 'pending'
+  | 'in_progress'
+  | 'dev_complete'
+  | 'verifying'
+  | 'healing'
+  | 'done'
+  | 'blocked';
+
+/**
+ * 人类介入请求（简化版）
+ */
+export interface HumanActionNeeded {
+  required: boolean;
+  type: 'choice' | 'input' | 'resource' | 'decision' | 'clarification' | 'fix_failed';
+  title: string;
+  createdAt: string;
 }
 
 /**
@@ -88,19 +135,23 @@ export interface AgentState {
  */
 export interface DecisionContext {
   task: TaskContext;
-  agents: AgentState[];
+  agents?: AgentState[];
   systemHealth: {
     overallScore: number;
-    activeAgents: number;
-    pendingTasks: number;
+    activeAgents?: number;
+    pendingTasks?: number;
     errorRate: number;
+    memoryUsage?: number;
+    cpuUsage?: number;
   };
-  history: Decision[];
+  history?: Decision[];
   constraints?: {
     maxAgents?: number;
     timeout?: number;
     priorityThreshold?: number;
   };
+  humanActionNeeded?: HumanActionNeeded | null;
+  domain?: DomainContext;
 }
 
 /**

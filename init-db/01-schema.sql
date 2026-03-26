@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS task_queue (
     name VARCHAR(255) NOT NULL,
     description TEXT,
     priority INT DEFAULT 1,
-    status ENUM('pending', 'in_progress', 'verifying', 'healing', 'done', 'blocked') DEFAULT 'pending',
+    status ENUM('pending', 'in_progress', 'verifying', 'healing', 'done', 'blocked', 'cancelled') DEFAULT 'pending',
     dependencies JSON,
     estimated_complexity ENUM('low', 'medium', 'high'),
     estimated_hours DECIMAL(4, 1),
@@ -344,10 +344,10 @@ LEFT JOIN task_queue t ON d.task_id = t.id;
 -- 复合索引
 -- ============================================================
 
-CREATE INDEX IF NOT EXISTS idx_task_status_priority ON task_queue(status, priority);
-CREATE INDEX IF NOT EXISTS idx_issue_severity_status ON issues(severity, status);
-CREATE INDEX IF NOT EXISTS idx_session_agent_started ON sessions(agent_type, started_at);
-CREATE INDEX IF NOT EXISTS idx_knowledge_type_status ON knowledge_entries(type, status);
+CREATE INDEX idx_task_status_priority ON task_queue(status, priority);
+CREATE INDEX idx_issue_severity_status ON issues(severity, status);
+CREATE INDEX idx_session_agent_started ON sessions(agent_type, started_at);
+CREATE INDEX idx_knowledge_type_status ON knowledge_entries(type, status);
 
 -- ============================================================
 -- 初始化数据

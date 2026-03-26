@@ -23,7 +23,7 @@ import { v4 as uuidv4 } from 'uuid';
 // 默认配置
 const DEFAULT_CONFIG: Partial<LLMServiceConfig> = {
   defaultProvider: 'anthropic',
-  defaultModel: 'claude-sonnet-4-20250514',
+  defaultModel: process.env['ANTHROPIC_MODEL'] || 'glm-5',
   defaultMaxTokens: 4096,
   defaultTemperature: 0.7,
   defaultTimeout: 60000,
@@ -42,7 +42,14 @@ export class LLMService {
   private logger = createLogger('llm-service');
 
   constructor(config: Partial<LLMServiceConfig> = {}) {
-    this.config = { ...DEFAULT_CONFIG, ...config } as LLMServiceConfig;
+    this.config = {
+      ...DEFAULT_CONFIG,
+      anthropicApiKey: process.env['ANTHROPIC_API_KEY'],
+      anthropicBaseUrl: process.env['ANTHROPIC_BASE_URL'],
+      openaiApiKey: process.env['OPENAI_API_KEY'],
+      openaiBaseUrl: process.env['OPENAI_BASE_URL'],
+      ...config,
+    } as LLMServiceConfig;
     this.initializeClients();
   }
 
@@ -54,16 +61,22 @@ export class LLMService {
     if (this.config.anthropicApiKey) {
       this.anthropicClient = new Anthropic({
         apiKey: this.config.anthropicApiKey,
+        baseURL: this.config.anthropicBaseUrl,  // 支持自定义 base URL
       });
-      this.logger.info('Anthropic client initialized');
+      this.logger.info('Anthropic client initialized', {
+        baseUrl: this.config.anthropicBaseUrl || 'default',
+      });
     }
 
     // 初始化 OpenAI 客户端
     if (this.config.openaiApiKey) {
       this.openaiClient = new OpenAI({
         apiKey: this.config.openaiApiKey,
+        baseURL: this.config.openaiBaseUrl,  // 支持自定义 base URL
       });
-      this.logger.info('OpenAI client initialized');
+      this.logger.info('OpenAI client initialized', {
+        baseUrl: this.config.openaiBaseUrl || 'default',
+      });
     }
   }
 

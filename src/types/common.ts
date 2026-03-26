@@ -16,6 +16,7 @@ export enum Status {
   HEALING = 'healing',
   DONE = 'done',
   BLOCKED = 'blocked',
+  CANCELLED = 'cancelled',
 }
 
 /**

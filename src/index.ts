@@ -9,6 +9,7 @@ import { config } from 'dotenv';
 import { createApiRouter } from './api/routes';
 import { WebSocketService } from './api/websocket';
 import { Database } from './db/database';
+import { createTaskExecutor } from './services/task-executor.service';
 
 // 加载环境变量
 config();
@@ -30,6 +31,7 @@ class Application {
   private server: ReturnType<typeof createServer>;
   private wsService: WebSocketService | null = null;
   private config: AppConfig;
+  private taskExecutor = createTaskExecutor();
 
   constructor() {
     this.config = {
@@ -151,6 +153,10 @@ class Application {
       // 初始化 WebSocket
       this.setupWebSocket();
 
+      // 启动任务执行器
+      this.taskExecutor.start(5000);
+      console.log('[TaskExecutor] Started with 5s interval');
+
       // 启动服务器
       this.server.listen(this.config.port, this.config.host, () => {
         console.log(`[Server] Running on http://${this.config.host}:${this.config.port}`);
@@ -173,6 +179,9 @@ class Application {
   private setupGracefulShutdown(): void {
     const shutdown = async (signal: string) => {
       console.log(`[Server] ${signal} received, shutting down gracefully...`);
+
+      // 停止任务执行器
+      this.taskExecutor.stop();
 
       // 关闭 WebSocket
       if (this.wsService) {
