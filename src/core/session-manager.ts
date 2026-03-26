@@ -50,6 +50,10 @@ class SessionManager {
       session.status = status;
     }
   }
+
+  async listSessions(): Promise<Session[]> {
+    return Array.from(this.sessions.values());
+  }
 }
 
 /**

@@ -63,4 +63,25 @@ describe('SessionManager', () => {
       expect(session.status).toBe('running');
     });
   });
+
+  describe('会话列表', () => {
+    it('应该列出所有会话', async () => {
+      const { createSessionManager } = require('../../src/core/session-manager');
+      const manager = createSessionManager();
+
+      await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-1',
+      });
+
+      await manager.createSession({
+        agentType: 'verifier',
+        taskId: 'task-2',
+      });
+
+      const sessions = await manager.listSessions();
+
+      expect(sessions).toHaveLength(2);
+    });
+  });
 });
