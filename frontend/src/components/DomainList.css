@@ -1,0 +1,219 @@
+.domain-list {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.domain-list h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  color: #1F2937;
+}
+
+/* 统计信息 */
+.domain-statistics {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #F9FAFB;
+  border-radius: 8px;
+}
+
+.domain-statistics span {
+  font-size: 14px;
+  color: #4B5563;
+}
+
+/* 状态过滤 */
+.domain-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.domain-filters button {
+  padding: 8px 16px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  background: white;
+  color: #4B5563;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.domain-filters button:hover {
+  background: #F3F4F6;
+}
+
+.domain-filters button.active {
+  background: #3B82F6;
+  color: white;
+  border-color: #3B82F6;
+}
+
+/* Domain 网格 */
+.domains-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 16px;
+}
+
+/* Domain 卡片 */
+.domain-card {
+  padding: 16px;
+  background: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  transition: box-shadow 0.2s;
+}
+
+.domain-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.domain-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.domain-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1F2937;
+}
+
+.domain-id {
+  font-size: 12px;
+  color: #6B7280;
+  background: #F3F4F6;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.domain-description {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 12px;
+}
+
+/* 状态徽章 */
+.domain-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.passes-status {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 进度条 */
+.domain-progress {
+  margin-bottom: 12px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #6B7280;
+  margin-bottom: 4px;
+}
+
+.progress-bar {
+  height: 6px;
+  background: #E5E7EB;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+/* 健康度 */
+.domain-health {
+  font-size: 14px;
+  color: #4B5563;
+  margin-bottom: 12px;
+}
+
+/* 依赖关系 */
+.domain-dependencies {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dependencies-label {
+  font-size: 12px;
+  color: #6B7280;
+  white-space: nowrap;
+}
+
+.dependencies-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dependency-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: #EEF2FF;
+  color: #4F46E5;
+  border-radius: 4px;
+}
+
+/* 阻塞原因 */
+.domain-blocked-reason {
+  padding: 8px 12px;
+  background: #FEF2F2;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reason-label {
+  font-size: 12px;
+  color: #991B1B;
+  font-weight: 500;
+}
+
+.reason-text {
+  font-size: 14px;
+  color: #DC2626;
+}
+
+/* 加载和错误状态 */
+.domain-list.loading,
+.domain-list.error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: #6B7280;
+}
+
+.domain-list.error {
+  color: #DC2626;
+}

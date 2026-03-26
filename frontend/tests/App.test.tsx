@@ -15,6 +15,7 @@ jest.mock('react-router-dom', () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
   NavLink: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
   useParams: () => ({ id: 'test-id' }),
+  useSearchParams: () => [new URLSearchParams(), jest.fn()],
 }));
 
 // Mock components

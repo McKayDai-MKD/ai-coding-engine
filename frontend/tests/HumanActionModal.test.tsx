@@ -126,6 +126,50 @@ describe('HumanActionModal', () => {
 
       expect(screen.getByText(/已尝试3次修复/)).toBeInTheDocument();
     });
+
+    it('choice 类型应该显示选项的优缺点', () => {
+      render(
+        <HumanActionModal
+          action={{
+            id: 'ACTION-002',
+            type: 'choice',
+            title: '选择技术方案',
+            description: '请选择一个方案',
+            options: [
+              {
+                id: 'opt1',
+                label: '方案A',
+                description: '使用React',
+                pros: ['轻量', '无依赖'],
+                cons: ['需要手动处理边界情况'],
+              },
+              {
+                id: 'opt2',
+                label: '方案B',
+                description: '使用Vue',
+                pros: ['功能完整', '自动重连'],
+                cons: ['包体积较大'],
+              },
+            ],
+            status: 'pending',
+          }}
+          onSubmit={mockOnSubmit}
+          onCancel={mockOnCancel}
+          onDiscard={mockOnDiscard}
+          onDefer={mockOnDefer}
+        />
+      );
+
+      // 显示优点（每个选项都有一个优点标签）
+      expect(screen.getAllByText(/优点/).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText('轻量')).toBeInTheDocument();
+      expect(screen.getByText('功能完整')).toBeInTheDocument();
+
+      // 显示缺点（每个选项都有一个缺点标签）
+      expect(screen.getAllByText(/缺点/).length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText('需要手动处理边界情况')).toBeInTheDocument();
+      expect(screen.getByText('包体积较大')).toBeInTheDocument();
+    });
   });
 
   describe('交互', () => {

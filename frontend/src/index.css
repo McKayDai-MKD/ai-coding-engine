@@ -851,6 +851,46 @@ body {
   color: #666;
 }
 
+.option-pros-cons {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.option-pros,
+.option-cons {
+  flex: 1;
+  min-width: 150px;
+}
+
+.option-pros ul,
+.option-cons ul {
+  margin: 0.25rem 0 0 1rem;
+  padding: 0;
+  font-size: 0.8rem;
+}
+
+.pros-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #16a34a;
+}
+
+.cons-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #dc2626;
+}
+
+.option-pros li {
+  color: #15803d;
+}
+
+.option-cons li {
+  color: #b91c1c;
+}
+
 /* Input field */
 .input-field {
   width: 100%;

@@ -13,6 +13,9 @@ import { TaskDetail } from './components/TaskDetail';
 import { AgentList } from './components/AgentList';
 import { AgentDetail } from './components/AgentDetail';
 import { HealthStatus } from './components/HealthStatus';
+import { HealthReport } from './components/HealthReport';
+import { DomainList } from './components/DomainList';
+import { KnowledgeList } from './components/KnowledgeList';
 import { LogViewer } from './components/LogViewer';
 import { Settings } from './components/Settings';
 import { HumanActionBanner } from './components/HumanActionBanner';
@@ -74,6 +77,18 @@ function AppContent() {
             <span className="nav-icon">🤖</span>
             <span className="nav-text">Agents</span>
           </NavLink>
+          <NavLink to="/health" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
+            <span className="nav-icon">💚</span>
+            <span className="nav-text">健康度</span>
+          </NavLink>
+          <NavLink to="/domains" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
+            <span className="nav-icon">📦</span>
+            <span className="nav-text">Domains</span>
+          </NavLink>
+          <NavLink to="/knowledge" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
+            <span className="nav-icon">📚</span>
+            <span className="nav-text">知识库</span>
+          </NavLink>
           <NavLink to="/logs" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
             <span className="nav-icon">📝</span>
             <span className="nav-text">日志</span>
@@ -94,6 +109,9 @@ function AppContent() {
           <Route path="/agents" element={<AgentList />} />
           <Route path="/agents/:type" element={<AgentDetail />} />
           <Route path="/health" element={<HealthStatus />} />
+          <Route path="/health/report" element={<HealthReport />} />
+          <Route path="/domains" element={<DomainList />} />
+          <Route path="/knowledge" element={<KnowledgeList />} />
           <Route path="/logs" element={<LogViewer />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>

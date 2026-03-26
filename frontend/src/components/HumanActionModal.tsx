@@ -10,6 +10,8 @@ interface HumanActionOption {
   id: string;
   label: string;
   description?: string;
+  pros?: string[];
+  cons?: string[];
 }
 
 interface HumanAction {
@@ -71,6 +73,30 @@ export function HumanActionModal({ action, onSubmit, onCancel, onDiscard, onDefe
                 <div className="option-label">{option.label}</div>
                 {option.description && (
                   <div className="option-description">{option.description}</div>
+                )}
+                {(option.pros || option.cons) && (
+                  <div className="option-pros-cons">
+                    {option.pros && option.pros.length > 0 && (
+                      <div className="option-pros">
+                        <span className="pros-label">优点:</span>
+                        <ul>
+                          {option.pros.map((pro, index) => (
+                            <li key={index}>{pro}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {option.cons && option.cons.length > 0 && (
+                      <div className="option-cons">
+                        <span className="cons-label">缺点:</span>
+                        <ul>
+                          {option.cons.map((con, index) => (
+                            <li key={index}>{con}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             ))}

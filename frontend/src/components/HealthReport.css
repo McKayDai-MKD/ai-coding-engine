@@ -1,0 +1,204 @@
+.health-report {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.health-report h1 {
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  color: #1F2937;
+}
+
+.health-report h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #374151;
+}
+
+/* 总体评分 */
+.overall-score {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: #F9FAFB;
+  border-radius: 12px;
+}
+
+.score-circle {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 8px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: white;
+}
+
+.score-value {
+  font-size: 48px;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.score-label {
+  font-size: 16px;
+  color: #6B7280;
+  text-transform: capitalize;
+}
+
+.trend-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trend {
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 4px;
+  background: #E5E7EB;
+}
+
+.trend-improving {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.trend-stable {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.trend-declining {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+/* 维度评分 */
+.dimensions-section {
+  margin-bottom: 32px;
+}
+
+.dimensions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.dimension-card {
+  padding: 16px;
+  background: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+}
+
+.dimension-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.dimension-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.dimension-weight {
+  font-size: 14px;
+  color: #6B7280;
+  background: #F3F4F6;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.dimension-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dimension-score .score {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.dimension-score .status {
+  font-size: 14px;
+  color: #6B7280;
+  text-transform: capitalize;
+}
+
+.dimension-bar {
+  height: 4px;
+  border-radius: 2px;
+  margin-bottom: 12px;
+  transition: width 0.3s ease;
+}
+
+.dimension-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #6B7280;
+}
+
+/* 历史趋势 */
+.history-section {
+  padding: 24px;
+  background: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+}
+
+.history-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 200px;
+  padding-top: 16px;
+}
+
+.history-point {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-bar {
+  width: 100%;
+  max-width: 40px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+}
+
+.history-score {
+  font-size: 12px;
+  color: #6B7280;
+}
+
+/* 加载和错误状态 */
+.health-report.loading,
+.health-report.error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: #6B7280;
+}
+
+.health-report.error {
+  color: #DC2626;
+}

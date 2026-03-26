@@ -22,25 +22,25 @@ describe('Settings', () => {
     it('应该渲染设置标题', () => {
       render(<Settings />);
 
-      expect(screen.getByText('Settings')).toBeInTheDocument();
+      expect(screen.getByText('系统设置')).toBeInTheDocument();
     });
 
     it('应该显示 API URL 设置', () => {
       render(<Settings />);
 
-      expect(screen.getByLabelText(/API URL/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/API 地址/)).toBeInTheDocument();
     });
 
     it('应该显示 WebSocket URL 设置', () => {
       render(<Settings />);
 
-      expect(screen.getByLabelText(/WebSocket URL/)).toBeInTheDocument();
+      expect(screen.getByLabelText(/WebSocket 地址/)).toBeInTheDocument();
     });
 
     it('应该显示保存按钮', () => {
       render(<Settings />);
 
-      expect(screen.getByText('保存')).toBeInTheDocument();
+      expect(screen.getByText('保存设置')).toBeInTheDocument();
     });
   });
 
@@ -48,7 +48,7 @@ describe('Settings', () => {
     it('应该更新 API URL', () => {
       render(<Settings />);
 
-      const input = screen.getByLabelText(/API URL/);
+      const input = screen.getByLabelText(/API 地址/);
       fireEvent.change(input, { target: { value: 'http://localhost:4000' } });
 
       expect(input).toHaveValue('http://localhost:4000');
