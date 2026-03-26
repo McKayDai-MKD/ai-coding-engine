@@ -63,5 +63,16 @@ describe('ProjectConfigService', () => {
       expect(result.paths).toBeDefined();
       expect(result.commands).toBeDefined();
     });
+
+    it('应该返回工具配置', async () => {
+      const { createProjectConfigService } = require('../../src/services/project-config.service');
+      const config = createProjectConfigService();
+
+      const result = await config.getConfig('/home/mckay/ai-coding');
+
+      expect(result.tools).toBeDefined();
+      expect(result.tools.linter).toBeDefined();
+      expect(result.tools.formatter).toBeDefined();
+    });
   });
 });

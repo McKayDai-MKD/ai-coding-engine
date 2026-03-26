@@ -70,8 +70,21 @@ class ProjectConfigService {
     language: string;
     paths: { source: string; tests: { unit: string; integration: string; e2e: string } };
     commands: { test: string };
+    tools: { linter: string; formatter: string };
   }> {
     const detected = await this.detect(projectPath);
+
+    // 读取 package.json 检测工具
+    const packageJsonPath = path.join(projectPath, 'package.json');
+    let linter = 'eslint';
+    let formatter = 'prettier';
+    if (fs.existsSync(packageJsonPath)) {
+      const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
+      const deps = { ...packageJson.dependencies, ...packageJson.devDependencies };
+
+      if (deps.eslint) linter = 'eslint';
+      if (deps.prettier) formatter = 'prettier';
+    }
 
     return {
       language: detected.language,
@@ -85,6 +98,10 @@ class ProjectConfigService {
       },
       commands: {
         test: 'npm test',
+      },
+      tools: {
+        linter,
+        formatter,
       },
     };
   }
