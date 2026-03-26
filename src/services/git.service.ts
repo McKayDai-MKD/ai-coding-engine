@@ -71,6 +71,14 @@ class GitService {
     return { success: true };
   }
 
+  async getBranches(): Promise<{ success: boolean; branches: string[] }> {
+    const result = await this.git.branchLocal();
+    return {
+      success: true,
+      branches: result.all,
+    };
+  }
+
   async push(): Promise<{ success: boolean }> {
     await this.git.push();
     return { success: true };
