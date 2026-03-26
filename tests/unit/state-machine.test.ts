@@ -24,4 +24,15 @@ describe('StateMachine', () => {
       expect(state).toBe('idle');
     });
   });
+
+  describe('状态转换', () => {
+    it('应该转换到新状态', () => {
+      const { createStateMachine } = require('../../src/core/state-machine');
+      const sm = createStateMachine();
+
+      sm.transition('running');
+
+      expect(sm.getCurrentState()).toBe('running');
+    });
+  });
 });

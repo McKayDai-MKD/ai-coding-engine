@@ -13,6 +13,10 @@ class StateMachine {
   getCurrentState(): string {
     return this.currentState;
   }
+
+  transition(newState: string): void {
+    this.currentState = newState;
+  }
 }
 
 /**
