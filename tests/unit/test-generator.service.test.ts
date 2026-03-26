@@ -13,4 +13,23 @@ describe('TestGeneratorService', () => {
       expect(generator).toBeDefined();
     });
   });
+
+  describe('单元测试生成', () => {
+    it('应该生成单元测试代码', async () => {
+      const { createTestGeneratorService } = require('../../src/services/test-generator.service');
+      const generator = createTestGeneratorService();
+
+      const result = await generator.generateUnit({
+        functionName: 'add',
+        parameters: ['a', 'b'],
+        returnType: 'number',
+        description: '两数相加',
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.code).toBeDefined();
+      expect(result.code).toContain('describe');
+      expect(result.code).toContain('add');
+    });
+  });
 });

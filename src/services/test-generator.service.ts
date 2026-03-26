@@ -8,7 +8,28 @@
  * 测试生成器服务
  */
 class TestGeneratorService {
-  constructor() {}
+  async generateUnit(options: {
+    functionName: string;
+    parameters: string[];
+    returnType: string;
+    description: string;
+  }): Promise<{ success: boolean; code: string }> {
+    const code = `describe('${options.functionName}', () => {
+  it('应该${options.description}', () => {
+    // Arrange
+    const ${options.parameters.join(', ')} = /* test values */;
+
+    // Act
+    const result = ${options.functionName}(${options.parameters.join(', ')});
+
+    // Assert
+    expect(result).toBeDefined();
+    expect(typeof result).toBe('${options.returnType}');
+  });
+});`;
+
+    return { success: true, code };
+  }
 }
 
 /**
