@@ -89,4 +89,24 @@ describe('TestGeneratorService', () => {
       expect(result.code).toContain('findById');
     });
   });
+
+  describe('测试套件生成', () => {
+    it('应该生成完整测试套件', async () => {
+      const { createTestGeneratorService } = require('../../src/services/test-generator.service');
+      const generator = createTestGeneratorService();
+
+      const result = await generator.generateSuite({
+        name: 'Calculator',
+        functions: [
+          { name: 'add', parameters: ['a', 'b'], returnType: 'number' },
+          { name: 'subtract', parameters: ['a', 'b'], returnType: 'number' },
+        ],
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.files).toBeDefined();
+      expect(result.files.length).toBeGreaterThan(0);
+      expect(result.files[0].name).toContain('Calculator');
+    });
+  });
 });

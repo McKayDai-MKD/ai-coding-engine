@@ -111,6 +111,32 @@ ${methodTests}
 
     return { success: true, code };
   }
+
+  async generateSuite(options: {
+    name: string;
+    functions: Array<{ name: string; parameters: string[]; returnType: string }>;
+  }): Promise<{ success: boolean; files: Array<{ name: string; content: string }> }> {
+    const testCases = options.functions.map(fn => `  it('应该测试 ${fn.name}', () => {
+    const result = ${fn.name}(${fn.parameters.join(', ')});
+    expect(typeof result).toBe('${fn.returnType}');
+  });`).join('\n\n');
+
+    const content = `import { ${options.functions.map(f => f.name).join(', ')} } from '../src/${options.name}';
+
+describe('${options.name}', () => {
+${testCases}
+});`;
+
+    return {
+      success: true,
+      files: [
+        {
+          name: `${options.name}.test.ts`,
+          content,
+        },
+      ],
+    };
+  }
 }
 
 /**
