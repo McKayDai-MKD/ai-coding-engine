@@ -68,5 +68,14 @@ describe('GitService', () => {
 
       expect(result.success).toBe(true);
     });
+
+    it('应该切换到指定分支', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const result = await git.checkout('main');
+
+      expect(result.success).toBe(true);
+    });
   });
 });
