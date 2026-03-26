@@ -29,4 +29,22 @@ describe('DomainService', () => {
       expect(result.domainId).toBeDefined();
     });
   });
+
+  describe('域获取', () => {
+    it('应该通过ID获取域', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domain = createDomainService();
+
+      const created = await domain.create({
+        name: '测试域',
+        description: '测试描述',
+        priority: 1,
+      });
+
+      const result = await domain.get(created.domainId);
+
+      expect(result.success).toBe(true);
+      expect(result.domain.name).toBe('测试域');
+    });
+  });
 });

@@ -47,6 +47,14 @@ class DomainService {
 
     return { success: true, domainId: domain.id };
   }
+
+  async get(domainId: string): Promise<{ success: boolean; domain?: Domain }> {
+    const domain = this.domains.find(d => d.id === domainId);
+    if (domain) {
+      return { success: true, domain };
+    }
+    return { success: false };
+  }
 }
 
 /**
