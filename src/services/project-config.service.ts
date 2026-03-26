@@ -65,6 +65,29 @@ class ProjectConfigService {
     // 默认返回 javascript
     return { language: 'javascript', packageManager, testRunner, framework };
   }
+
+  async getConfig(projectPath: string): Promise<{
+    language: string;
+    paths: { source: string; tests: { unit: string; integration: string; e2e: string } };
+    commands: { test: string };
+  }> {
+    const detected = await this.detect(projectPath);
+
+    return {
+      language: detected.language,
+      paths: {
+        source: 'src',
+        tests: {
+          unit: 'tests/unit',
+          integration: 'tests/integration',
+          e2e: 'tests/e2e',
+        },
+      },
+      commands: {
+        test: 'npm test',
+      },
+    };
+  }
 }
 
 /**
