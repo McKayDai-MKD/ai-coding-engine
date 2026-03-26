@@ -13,4 +13,17 @@ describe('Orchestrator', () => {
       expect(orchestrator).toBeDefined();
     });
   });
+
+  describe('服务注册', () => {
+    it('应该注册服务', () => {
+      const { createOrchestrator } = require('../../src/core/orchestrator');
+      const orchestrator = createOrchestrator();
+
+      const mockService = { name: 'test', execute: () => {} };
+      orchestrator.registerService('testService', mockService);
+
+      const service = orchestrator.getService('testService');
+      expect(service).toBe(mockService);
+    });
+  });
 });

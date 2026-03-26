@@ -8,7 +8,15 @@
  * Orchestrator 核心调度器
  */
 class Orchestrator {
-  constructor() {}
+  private services: Map<string, any> = new Map();
+
+  registerService(name: string, service: any): void {
+    this.services.set(name, service);
+  }
+
+  getService(name: string): any {
+    return this.services.get(name);
+  }
 }
 
 /**
