@@ -36,4 +36,21 @@ describe('ContextManager', () => {
       expect(cm.get('userId')).toBeUndefined();
     });
   });
+
+  describe('获取所有上下文', () => {
+    it('应该获取所有上下文', () => {
+      const { createContextManager } = require('../../src/core/context-manager');
+      const cm = createContextManager();
+
+      cm.set('userId', 'user-123');
+      cm.set('taskId', 'task-456');
+
+      const all = cm.getAll();
+
+      expect(all).toEqual({
+        userId: 'user-123',
+        taskId: 'task-456',
+      });
+    });
+  });
 });

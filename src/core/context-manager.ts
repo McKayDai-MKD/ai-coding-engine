@@ -21,6 +21,14 @@ class ContextManager {
   delete(key: string): void {
     this.context.delete(key);
   }
+
+  getAll(): Record<string, any> {
+    const result: Record<string, any> = {};
+    for (const [key, value] of this.context) {
+      result[key] = value;
+    }
+    return result;
+  }
 }
 
 /**
