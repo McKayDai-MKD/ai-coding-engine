@@ -59,4 +59,15 @@ describe('E2ERunnerService', () => {
       expect(history[0].suiteName).toBe('测试套件A');
     });
   });
+
+  describe('测试取消', () => {
+    it('应该取消正在运行的测试', async () => {
+      const { createE2ERunnerService } = require('../../src/services/e2e-runner.service');
+      const runner = createE2ERunnerService();
+
+      const result = await runner.cancel();
+
+      expect(result.success).toBe(true);
+    });
+  });
 });

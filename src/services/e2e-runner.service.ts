@@ -78,6 +78,14 @@ class E2ERunnerService {
   getHistory(): TestHistory[] {
     return [...this.history];
   }
+
+  async cancel(): Promise<{ success: boolean }> {
+    if (this.isRunning) {
+      this.isRunning = false;
+      this.currentSuite = null;
+    }
+    return { success: true };
+  }
 }
 
 /**
