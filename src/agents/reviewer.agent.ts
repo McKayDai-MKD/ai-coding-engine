@@ -95,6 +95,29 @@ class ReviewerAgent extends BaseAgent {
       suggestions,
     };
   }
+
+  async generateReport(reviewResult: ReviewResult): Promise<{
+    summary: string;
+    score: number;
+    issues: ReviewResult['issues'];
+    suggestions: string[];
+  }> {
+    const errorCount = reviewResult.issues.filter(i => i.severity === 'error').length;
+    const warningCount = reviewResult.issues.filter(i => i.severity === 'warning').length;
+    const infoCount = reviewResult.issues.filter(i => i.severity === 'info').length;
+
+    // 计算分数 (100 - error*20 - warning*5 - info*2)
+    const score = Math.max(0, 100 - errorCount * 20 - warningCount * 5 - infoCount * 2);
+
+    const summary = `发现 ${errorCount} 个错误, ${warningCount} 个警告, ${infoCount} 个提示`;
+
+    return {
+      summary,
+      score,
+      issues: reviewResult.issues,
+      suggestions: reviewResult.suggestions,
+    };
+  }
 }
 
 /**

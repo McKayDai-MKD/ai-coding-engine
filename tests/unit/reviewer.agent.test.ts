@@ -90,4 +90,25 @@ describe('ReviewerAgent', () => {
       expect(result.issues.some(i => i.message.includes('TODO') || i.message.includes('FIXME'))).toBe(true);
     });
   });
+
+  describe('审查报告', () => {
+    it('应该生成审查报告', async () => {
+      const { createReviewerAgent } = require('../../src/agents/reviewer.agent');
+      const reviewer = createReviewerAgent();
+
+      const code = 'var x = 1;';
+
+      const result = await reviewer.review({
+        code,
+        language: 'javascript',
+      });
+
+      const report = await reviewer.generateReport(result);
+
+      expect(report).toBeDefined();
+      expect(report.summary).toBeDefined();
+      expect(report.score).toBeGreaterThanOrEqual(0);
+      expect(report.score).toBeLessThanOrEqual(100);
+    });
+  });
 });
