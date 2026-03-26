@@ -1,0 +1,16 @@
+/**
+ * StateMachine 状态机测试
+ *
+ * 严格 TDD：一次一个测试
+ */
+
+describe('StateMachine', () => {
+  describe('实例创建', () => {
+    it('应该创建 StateMachine 实例', () => {
+      const { createStateMachine } = require('../../src/core/state-machine');
+      const sm = createStateMachine();
+
+      expect(sm).toBeDefined();
+    });
+  });
+});
