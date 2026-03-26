@@ -9,7 +9,7 @@ import { Settings } from '../../src/components/Settings';
 
 // Mock useLocalStorage hook
 jest.mock('../../src/hooks/useLocalStorage', () => ({
-  useLocalStorage: (key: string, defaultValue: unknown) => {
+  useLocalStorage: (_key: string, defaultValue: unknown) => {
     const value = defaultValue;
     const setValue = jest.fn();
     const removeValue = jest.fn();

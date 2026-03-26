@@ -9,7 +9,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 
 export function Settings() {
   const [apiUrl, setApiUrl] = useLocalStorage('apiUrl', '/api');
-  const [wsUrl, setWsUrl] = useLocalStorage('wsUrl', 'ws://localhost:8080');
+  const [wsUrl, setWsUrl] = useLocalStorage('wsUrl', 'ws://192.168.1.231:4000');
   const [localApiUrl, setLocalApiUrl] = useState(apiUrl);
   const [localWsUrl, setLocalWsUrl] = useState(wsUrl);
 

@@ -1,0 +1,201 @@
+/**
+ * TaskDetail 组件样式
+ */
+
+.task-detail {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.task-detail__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.task-detail__header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.task-detail__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.task-detail__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 16px;
+  background: var(--color-bg-primary);
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-label {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.meta-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.task-detail__description {
+  background: var(--color-bg-primary);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.task-detail__description h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 12px;
+}
+
+.task-detail__description p {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.task-detail__agents {
+  background: var(--color-bg-primary);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.task-detail__agents h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 16px;
+}
+
+.agent-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.agent-flow__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  border-left: 3px solid var(--color-border);
+}
+
+.agent-flow__item--completed {
+  border-left-color: var(--color-success);
+}
+
+.agent-flow__item--running {
+  border-left-color: var(--color-primary);
+}
+
+.agent-flow__item--error {
+  border-left-color: var(--color-error);
+}
+
+.agent-flow__item--pending {
+  border-left-color: var(--color-text-muted);
+}
+
+.agent-flow__icon {
+  font-size: 20px;
+}
+
+.agent-flow__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agent-flow__name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.agent-flow__message {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.agent-flow__time {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.task-detail__logs {
+  background: var(--color-bg-primary);
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.task-detail__logs h2 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 16px;
+}
+
+.log-stream {
+  background: var(--color-bg-secondary);
+  border-radius: 6px;
+  padding: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  font-family: monospace;
+}
+
+.log-entry {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+}
+
+.log-entry__time {
+  color: var(--color-text-muted);
+}
+
+.log-entry__agent {
+  color: var(--color-primary);
+  margin: 0 4px;
+}
+
+.log-entry__message {
+  color: var(--color-text-primary);
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .task-detail__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .task-detail__meta {
+    flex-direction: column;
+    gap: 12px;
+  }
+}

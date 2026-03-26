@@ -40,16 +40,16 @@ services:
     networks:
       - ai-coding-network
 
-  # AI Coding Application
-  app:
+  # AI Coding Backend API
+  backend:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ai-coding-app
+    container_name: ai-coding-backend
     restart: unless-stopped
     environment:
       NODE_ENV: production
-      PORT: 3000
+      PORT: 4000
       HOST: 0.0.0.0
       DB_HOST: mysql
       DB_PORT: 3306
@@ -62,12 +62,35 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GATES_CONFIG: ${GATES_CONFIG:-{"coverage":80,"complexity":15,"security":"high","e2e":true}}
     ports:
-      - "${APP_PORT:-3003}:3000"
+      - "${BACKEND_PORT:-4000}:4000"
     depends_on:
       mysql:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - ai-coding-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # AI Coding Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ai-coding-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://192.168.1.231:4000}
+      VITE_WS_URL: ${VITE_WS_URL:-ws://192.168.1.231:4000}
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      - backend
     networks:
       - ai-coding-network
 
@@ -83,7 +106,8 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/ssl:/etc/nginx/ssl:ro
     depends_on:
-      - app
+      - backend
+      - frontend
     profiles:
       - production
     networks:

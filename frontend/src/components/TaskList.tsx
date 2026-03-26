@@ -4,6 +4,7 @@
  * 显示任务列表
  */
 
+import { Link } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
 
 interface Task {
@@ -38,7 +39,7 @@ export function TaskList() {
       <ul className="tasks">
         {data?.tasks.map((task) => (
           <li key={task.id} className="task-item">
-            <span className="task-name">{task.name}</span>
+            <Link to={`/tasks/${task.id}`} className="task-name">{task.name}</Link>
             <span className="task-status">{task.status}</span>
             <span className="task-priority">{task.priority}</span>
           </li>

@@ -23,7 +23,13 @@
       "Bash(curl -s http://localhost:4000/api/agents)",
       "Bash(curl -s http://localhost:4000/api/dashboard)",
       "Bash(curl -s http://localhost:4000/api/health)",
-      "Bash(npm ls:*)"
+      "Bash(npm ls:*)",
+      "Bash(docker compose:*)",
+      "Bash(netstat -tlnp)",
+      "Bash(kill 1922074)",
+      "Bash(kill 2001918)",
+      "Bash(docker run:*)",
+      "Bash(curl:*)"
     ]
   }
 }

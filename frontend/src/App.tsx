@@ -8,6 +8,7 @@ import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom';
 import { Dashboard } from './components/Dashboard';
 import { NewRequest } from './components/NewRequest';
 import { TaskList } from './components/TaskList';
+import { TaskDetail } from './components/TaskDetail';
 import { AgentList } from './components/AgentList';
 import { HealthStatus } from './components/HealthStatus';
 import { LogViewer } from './components/LogViewer';
@@ -54,6 +55,7 @@ export default function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="/new" element={<NewRequest />} />
             <Route path="/tasks" element={<TaskList />} />
+            <Route path="/tasks/:id" element={<TaskDetail />} />
             <Route path="/agents" element={<AgentList />} />
             <Route path="/health" element={<HealthStatus />} />
             <Route path="/logs" element={<LogViewer />} />

@@ -14,6 +14,7 @@ jest.mock('react-router-dom', () => ({
   Route: ({ element }: { element: React.ReactNode }) => element,
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
   NavLink: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
+  useParams: () => ({ id: 'test-id' }),
 }));
 
 // Mock components
@@ -27,6 +28,10 @@ jest.mock('../src/components/NewRequest', () => ({
 
 jest.mock('../src/components/TaskList', () => ({
   TaskList: () => <div>TaskList</div>,
+}));
+
+jest.mock('../src/components/TaskDetail', () => ({
+  TaskDetail: () => <div>TaskDetail</div>,
 }));
 
 jest.mock('../src/components/AgentList', () => ({

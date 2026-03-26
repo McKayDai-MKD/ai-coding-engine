@@ -14,9 +14,14 @@ interface LogEntry {
 }
 
 export function LogViewer() {
-  const { connected, lastMessage } = useWebSocket('ws://localhost:8080/logs');
+  // 动态获取 WebSocket URL
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsHost = window.location.hostname;
+  const wsPort = '4000'; // Backend WebSocket port
+  const wsUrl = `${wsProtocol}//${wsHost}:${wsPort}/ws`;
+
+  const { connected, lastMessage } = useWebSocket(wsUrl);
   const [logs, setLogs] = useState<LogEntry[]>([]);
-  const lastMessageRef = useState<string | null>(null);
 
   useEffect(() => {
     if (lastMessage?.type === 'log' && lastMessage.data) {
