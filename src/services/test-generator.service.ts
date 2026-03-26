@@ -51,6 +51,35 @@ ${testCases}
 
     return { success: true, code };
   }
+
+  async generateMock(options: {
+    typeName: string;
+    fields: Array<{ name: string; type: string }>;
+  }): Promise<{ success: boolean; code: string }> {
+    const fieldsCode = options.fields.map(f => {
+      let defaultValue: string;
+      switch (f.type) {
+        case 'string':
+          defaultValue = "'test-string'";
+          break;
+        case 'number':
+          defaultValue = '1';
+          break;
+        case 'boolean':
+          defaultValue = 'true';
+          break;
+        default:
+          defaultValue = 'null';
+      }
+      return `  ${f.name}: ${defaultValue}`;
+    }).join(',\n');
+
+    const code = `const mock${options.typeName} = {
+${fieldsCode}
+};`;
+
+    return { success: true, code };
+  }
 }
 
 /**

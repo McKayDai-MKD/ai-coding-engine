@@ -50,4 +50,25 @@ describe('TestGeneratorService', () => {
       expect(result.code).toContain('a为负数');
     });
   });
+
+  describe('Mock 数据生成', () => {
+    it('应该生成 mock 数据', async () => {
+      const { createTestGeneratorService } = require('../../src/services/test-generator.service');
+      const generator = createTestGeneratorService();
+
+      const result = await generator.generateMock({
+        typeName: 'User',
+        fields: [
+          { name: 'id', type: 'string' },
+          { name: 'name', type: 'string' },
+          { name: 'age', type: 'number' },
+        ],
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.code).toContain('id');
+      expect(result.code).toContain('name');
+      expect(result.code).toContain('age');
+    });
+  });
 });
