@@ -47,4 +47,24 @@ describe('DomainService', () => {
       expect(result.domain.name).toBe('测试域');
     });
   });
+
+  describe('状态流转', () => {
+    it('应该更新域状态', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domain = createDomainService();
+
+      const created = await domain.create({
+        name: '测试域',
+        description: '测试描述',
+        priority: 1,
+      });
+
+      const result = await domain.updateStatus(created.domainId, 'in_dev');
+
+      expect(result.success).toBe(true);
+
+      const updated = await domain.get(created.domainId);
+      expect(updated.domain.status).toBe('in_dev');
+    });
+  });
 });

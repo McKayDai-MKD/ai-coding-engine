@@ -55,6 +55,15 @@ class DomainService {
     }
     return { success: false };
   }
+
+  async updateStatus(domainId: string, status: DomainStatus): Promise<{ success: boolean }> {
+    const domain = this.domains.find(d => d.id === domainId);
+    if (domain) {
+      domain.status = status;
+      return { success: true };
+    }
+    return { success: false };
+  }
 }
 
 /**
