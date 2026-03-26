@@ -40,6 +40,15 @@ class QueueService {
 
     return { success: true, taskId: task.id };
   }
+
+  async getNextTask(): Promise<Task | null> {
+    // 按 priority 升序排序，获取第一个 pending 任务
+    const pendingTasks = this.tasks
+      .filter(t => t.status === 'pending')
+      .sort((a, b) => a.priority - b.priority);
+
+    return pendingTasks[0] || null;
+  }
 }
 
 /**

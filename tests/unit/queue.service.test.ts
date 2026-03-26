@@ -29,4 +29,19 @@ describe('QueueService', () => {
       expect(result.taskId).toBeDefined();
     });
   });
+
+  describe('任务获取', () => {
+    it('应该获取下一个待处理任务', async () => {
+      const { createQueueService } = require('../../src/services/queue.service');
+      const queue = createQueueService();
+
+      await queue.addTask({ name: '任务A', type: 'domain', priority: 2 });
+      await queue.addTask({ name: '任务B', type: 'domain', priority: 1 });
+
+      const task = await queue.getNextTask();
+
+      expect(task).toBeDefined();
+      expect(task.name).toBe('任务B'); // 优先级更高的先返回
+    });
+  });
 });
