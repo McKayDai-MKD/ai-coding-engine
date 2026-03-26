@@ -129,4 +129,21 @@ describe('QueueService', () => {
       expect(stats.total).toBe(0);
     });
   });
+
+  describe('队列清理', () => {
+    it('应该清空已完成任务', async () => {
+      const { createQueueService } = require('../../src/services/queue.service');
+      const queue = createQueueService();
+
+      await queue.addTask({ name: '任务A', type: 'domain', priority: 1 });
+      const result = await queue.addTask({ name: '任务B', type: 'domain', priority: 2 });
+      await queue.updateTaskStatus(result.taskId, 'completed');
+
+      queue.clearCompleted();
+
+      const stats = queue.getStats();
+      expect(stats.total).toBe(1);
+      expect(stats.completed).toBe(0);
+    });
+  });
 });

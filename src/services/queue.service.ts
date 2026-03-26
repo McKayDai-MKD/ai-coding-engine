@@ -85,6 +85,10 @@ class QueueService {
     }
     return { success: false };
   }
+
+  clearCompleted(): void {
+    this.tasks = this.tasks.filter(t => t.status !== 'completed');
+  }
 }
 
 /**
