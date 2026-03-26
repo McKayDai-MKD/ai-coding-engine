@@ -21,6 +21,10 @@ jest.mock('../src/components/Dashboard', () => ({
   Dashboard: () => <div>Dashboard</div>,
 }));
 
+jest.mock('../src/components/NewRequest', () => ({
+  NewRequest: () => <div>NewRequest</div>,
+}));
+
 jest.mock('../src/components/TaskList', () => ({
   TaskList: () => <div>TaskList</div>,
 }));
@@ -37,6 +41,10 @@ jest.mock('../src/components/LogViewer', () => ({
   LogViewer: () => <div>LogViewer</div>,
 }));
 
+jest.mock('../src/components/Settings', () => ({
+  Settings: () => <div>Settings</div>,
+}));
+
 describe('App', () => {
   describe('渲染', () => {
     it('应该渲染应用', () => {
@@ -48,11 +56,12 @@ describe('App', () => {
     it('应该渲染导航', () => {
       render(<App />);
 
-      expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0);
-      expect(screen.getByText('Tasks')).toBeInTheDocument();
+      expect(screen.getByText('仪表盘')).toBeInTheDocument();
+      expect(screen.getByText('新需求')).toBeInTheDocument();
+      expect(screen.getByText('任务')).toBeInTheDocument();
       expect(screen.getByText('Agents')).toBeInTheDocument();
-      expect(screen.getByText('Health')).toBeInTheDocument();
-      expect(screen.getByText('Logs')).toBeInTheDocument();
+      expect(screen.getByText('日志')).toBeInTheDocument();
+      expect(screen.getByText('设置')).toBeInTheDocument();
     });
   });
 });
