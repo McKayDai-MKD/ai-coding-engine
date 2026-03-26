@@ -113,4 +113,20 @@ describe('QueueService', () => {
       expect(pending[0].name).toBe('任务A'); // 按优先级排序
     });
   });
+
+  describe('任务删除', () => {
+    it('应该删除指定任务', async () => {
+      const { createQueueService } = require('../../src/services/queue.service');
+      const queue = createQueueService();
+
+      const result = await queue.addTask({ name: '测试任务', type: 'domain', priority: 1 });
+
+      const deleted = await queue.removeTask(result.taskId);
+
+      expect(deleted.success).toBe(true);
+
+      const stats = queue.getStats();
+      expect(stats.total).toBe(0);
+    });
+  });
 });

@@ -76,6 +76,15 @@ class QueueService {
       .filter(t => t.status === 'pending')
       .sort((a, b) => a.priority - b.priority);
   }
+
+  async removeTask(taskId: string): Promise<{ success: boolean }> {
+    const index = this.tasks.findIndex(t => t.id === taskId);
+    if (index >= 0) {
+      this.tasks.splice(index, 1);
+      return { success: true };
+    }
+    return { success: false };
+  }
 }
 
 /**
