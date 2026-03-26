@@ -74,5 +74,15 @@ describe('ProjectConfigService', () => {
       expect(result.tools.linter).toBeDefined();
       expect(result.tools.formatter).toBeDefined();
     });
+
+    it('应该返回质量门禁配置', async () => {
+      const { createProjectConfigService } = require('../../src/services/project-config.service');
+      const config = createProjectConfigService();
+
+      const result = await config.getConfig('/home/mckay/ai-coding');
+
+      expect(result.gates).toBeDefined();
+      expect(result.gates.coverage).toBeDefined();
+    });
   });
 });

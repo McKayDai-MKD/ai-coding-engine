@@ -71,6 +71,7 @@ class ProjectConfigService {
     paths: { source: string; tests: { unit: string; integration: string; e2e: string } };
     commands: { test: string };
     tools: { linter: string; formatter: string };
+    gates: { coverage: number };
   }> {
     const detected = await this.detect(projectPath);
 
@@ -102,6 +103,9 @@ class ProjectConfigService {
       tools: {
         linter,
         formatter,
+      },
+      gates: {
+        coverage: 80,
       },
     };
   }
