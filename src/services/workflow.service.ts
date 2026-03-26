@@ -35,6 +35,14 @@ class WorkflowService {
         language: 'typescript',
         context: {},
       });
+
+      // 构建后验证
+      if (this.agents.verifier) {
+        await this.agents.verifier.verify({
+          runTests: true,
+          runLint: true,
+        });
+      }
     }
 
     return { success: true };

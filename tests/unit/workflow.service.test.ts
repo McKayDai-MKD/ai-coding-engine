@@ -135,5 +135,36 @@ describe('WorkflowService', () => {
 
       expect(mockBuilder.build).toHaveBeenCalled();
     });
+
+    it('应该在构建后调用 verifier 验证', async () => {
+      const { createWorkflowService } = require('../../src/services/workflow.service');
+
+      const mockOrchestrator = {
+        makeDecision: jest.fn().mockResolvedValue({
+          type: 'route_task',
+          agent: 'builder',
+        }),
+      };
+      const mockBuilder = {
+        build: jest.fn().mockResolvedValue({ success: true, files: [] }),
+      };
+      const mockVerifier = {
+        verify: jest.fn().mockResolvedValue({ success: true }),
+      };
+      const mockHealer = {
+        fix: jest.fn(),
+      };
+
+      const workflow = createWorkflowService({
+        orchestrator: mockOrchestrator,
+        builder: mockBuilder,
+        verifier: mockVerifier,
+        healer: mockHealer,
+      });
+
+      await workflow.execute({ task: '创建功能' });
+
+      expect(mockVerifier.verify).toHaveBeenCalled();
+    });
   });
 });
