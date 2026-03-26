@@ -45,6 +45,14 @@ class KnowledgeService {
 
     return { success: true, entries: results };
   }
+
+  async get(id: string): Promise<{ success: boolean; entry?: KnowledgeEntry }> {
+    const entry = this.entries.find(e => e.id === id);
+    if (entry) {
+      return { success: true, entry };
+    }
+    return { success: false };
+  }
 }
 
 /**

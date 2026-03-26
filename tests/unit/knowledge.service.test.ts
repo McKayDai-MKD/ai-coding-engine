@@ -64,4 +64,23 @@ describe('KnowledgeService', () => {
       expect(result.entries.length).toBeGreaterThan(0);
     });
   });
+
+  describe('知识获取', () => {
+    it('应该能通过ID获取单个知识', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      const stored = await knowledge.store({
+        title: '测试知识',
+        type: 'tip',
+        content: '内容',
+        tags: [],
+      });
+
+      const result = await knowledge.get(stored.id);
+
+      expect(result.success).toBe(true);
+      expect(result.entry.title).toBe('测试知识');
+    });
+  });
 });
