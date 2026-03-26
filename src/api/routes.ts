@@ -485,6 +485,74 @@ export function createApiRouter(): express.Router {
     }
   });
 
+  // 知识库列表
+  router.get('/knowledge', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      // TODO: 从数据库获取知识库数据
+      const knowledgeData = {
+        entries: [
+          {
+            id: 'TEC-001',
+            title: 'WebSocket 连接稳定性',
+            summary: '使用心跳机制和指数退避保持连接稳定',
+            content: '# WebSocket 连接稳定性\n\n## 问题\n连接断开后无法自动重连\n\n## 解决方案\n添加心跳机制...',
+            tags: ['websocket', 'realtime', 'connection'],
+            type: 'technical',
+            relatedDomains: ['DOMAIN-002'],
+            usageCount: 15,
+            helpfulnessScore: 12,
+            createdAt: '2024-01-15T10:00:00Z',
+            updatedAt: '2024-01-17T10:00:00Z',
+          },
+          {
+            id: 'TEC-002',
+            title: 'JWT Token 管理',
+            summary: '安全地存储和刷新 JWT Token',
+            content: '# JWT Token 管理\n\n## 最佳实践\n...',
+            tags: ['auth', 'jwt', 'security'],
+            type: 'technical',
+            relatedDomains: ['DOMAIN-001'],
+            usageCount: 23,
+            helpfulnessScore: 18,
+            createdAt: '2024-01-14T10:00:00Z',
+            updatedAt: '2024-01-16T10:00:00Z',
+          },
+          {
+            id: 'PAT-001',
+            title: 'React 状态管理模式',
+            summary: '使用 Context + useReducer 进行状态管理',
+            content: '# React 状态管理模式\n\n...',
+            tags: ['react', 'state', 'pattern'],
+            type: 'pattern',
+            relatedDomains: ['DOMAIN-003'],
+            usageCount: 8,
+            helpfulnessScore: 6,
+            createdAt: '2024-01-16T10:00:00Z',
+            updatedAt: '2024-01-17T10:00:00Z',
+          },
+        ],
+        statistics: {
+          totalEntries: 3,
+          byType: {
+            technical: 2,
+            pattern: 1,
+            best_practice: 0,
+          },
+          totalUsage: 46,
+          avgHelpfulness: 12,
+        },
+        tags: ['websocket', 'realtime', 'connection', 'auth', 'jwt', 'security', 'react', 'state', 'pattern'],
+      };
+
+      res.json({
+        success: true,
+        data: knowledgeData,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // 健康报告
   router.get('/health/report', async (_req: Request, res: Response, next: NextFunction) => {
     try {
