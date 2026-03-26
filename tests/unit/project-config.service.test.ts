@@ -13,4 +13,15 @@ describe('ProjectConfigService', () => {
       expect(config).toBeDefined();
     });
   });
+
+  describe('项目检测', () => {
+    it('应该检测项目语言', async () => {
+      const { createProjectConfigService } = require('../../src/services/project-config.service');
+      const config = createProjectConfigService();
+
+      const result = await config.detect('/home/mckay/ai-coding');
+
+      expect(result.language).toBe('typescript');
+    });
+  });
 });
