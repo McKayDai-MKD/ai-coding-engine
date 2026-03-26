@@ -70,6 +70,21 @@ class ReviewerAgent extends BaseAgent {
       });
     }
 
+    // 代码质量检查
+    if (code.includes('TODO')) {
+      issues.push({
+        severity: 'info',
+        message: '发现 TODO 注释，待完成',
+      });
+    }
+
+    if (code.includes('FIXME')) {
+      issues.push({
+        severity: 'warning',
+        message: '发现 FIXME 注释，需要修复',
+      });
+    }
+
     if (issues.length > 0) {
       suggestions.push('建议重构代码以解决检测到的问题');
     }

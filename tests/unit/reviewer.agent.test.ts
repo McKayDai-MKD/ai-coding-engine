@@ -68,4 +68,26 @@ describe('ReviewerAgent', () => {
       expect(result.issues.some(i => i.message.includes('密码'))).toBe(true);
     });
   });
+
+  describe('代码质量检查', () => {
+    it('应该检测代码质量问题', async () => {
+      const { createReviewerAgent } = require('../../src/agents/reviewer.agent');
+      const reviewer = createReviewerAgent();
+
+      const code = `
+        function test() {
+          // TODO: fix this
+          // FIXME: bug here
+          return null;
+        }
+      `;
+
+      const result = await reviewer.review({
+        code,
+        language: 'javascript',
+      });
+
+      expect(result.issues.some(i => i.message.includes('TODO') || i.message.includes('FIXME'))).toBe(true);
+    });
+  });
 });
