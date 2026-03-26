@@ -74,4 +74,30 @@ describe('HealthService', () => {
       expect(passed).toBe(false);
     });
   });
+
+  describe('门禁失败详情', () => {
+    it('应该返回门禁失败的详细信息', async () => {
+      const { createHealthService } = require('../../src/services/health.service');
+      const health = createHealthService();
+
+      const report = await health.calculate({
+        coverage: 70,
+        complexity: 20, // 超过阈值
+        lintErrors: 5,
+        securityIssues: 1,
+      });
+
+      const failures = health.getGateFailures(report, {
+        minCoverage: 80,
+        maxComplexity: 15,
+        maxLintErrors: 0,
+        maxSecurityIssues: 0,
+      });
+
+      expect(failures.length).toBeGreaterThan(0);
+      expect(failures).toContainEqual(expect.objectContaining({ type: 'coverage' }));
+      expect(failures).toContainEqual(expect.objectContaining({ type: 'complexity' }));
+      expect(failures).toContainEqual(expect.objectContaining({ type: 'security' }));
+    });
+  });
 });

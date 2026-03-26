@@ -70,6 +70,56 @@ class HealthService {
       report.securityIssues <= gates.maxSecurityIssues
     );
   }
+
+  getGateFailures(
+    report: HealthReport,
+    gates: {
+      minCoverage: number;
+      maxComplexity: number;
+      maxLintErrors: number;
+      maxSecurityIssues: number;
+    }
+  ): Array<{ type: string; actual: number; expected: number; message: string }> {
+    const failures: Array<{ type: string; actual: number; expected: number; message: string }> = [];
+
+    if (report.coverage < gates.minCoverage) {
+      failures.push({
+        type: 'coverage',
+        actual: report.coverage,
+        expected: gates.minCoverage,
+        message: `覆盖率 ${report.coverage}% 低于阈值 ${gates.minCoverage}%`,
+      });
+    }
+
+    if (report.complexity > gates.maxComplexity) {
+      failures.push({
+        type: 'complexity',
+        actual: report.complexity,
+        expected: gates.maxComplexity,
+        message: `复杂度 ${report.complexity} 超过阈值 ${gates.maxComplexity}`,
+      });
+    }
+
+    if (report.lintErrors > gates.maxLintErrors) {
+      failures.push({
+        type: 'lint',
+        actual: report.lintErrors,
+        expected: gates.maxLintErrors,
+        message: `Lint 错误 ${report.lintErrors} 超过阈值 ${gates.maxLintErrors}`,
+      });
+    }
+
+    if (report.securityIssues > gates.maxSecurityIssues) {
+      failures.push({
+        type: 'security',
+        actual: report.securityIssues,
+        expected: gates.maxSecurityIssues,
+        message: `安全问题 ${report.securityIssues} 超过阈值 ${gates.maxSecurityIssues}`,
+      });
+    }
+
+    return failures;
+  }
 }
 
 /**
