@@ -474,11 +474,84 @@ export function createApiRouter(): express.Router {
   router.get('/domains', async (_req: Request, res: Response, next: NextFunction) => {
     try {
       // TODO: 从数据库获取域列表
-      const domains: unknown[] = [];
+      const domains = [
+        {
+          id: 'DOMAIN-001',
+          name: '用户认证模块',
+          description: '用户登录、注册、权限管理',
+          status: 'done',
+          progress: 100,
+          dependencies: [] as string[],
+          passes: true,
+          healthScore: 95,
+          createdAt: '2024-01-10T10:00:00Z',
+          updatedAt: '2024-01-15T10:00:00Z',
+        },
+        {
+          id: 'DOMAIN-002',
+          name: '实时通信模块',
+          description: 'WebSocket 连接管理和消息推送',
+          status: 'in_progress',
+          progress: 65,
+          dependencies: ['DOMAIN-001'],
+          passes: true,
+          healthScore: 78,
+          createdAt: '2024-01-12T10:00:00Z',
+          updatedAt: '2024-01-17T10:00:00Z',
+        },
+        {
+          id: 'DOMAIN-003',
+          name: '任务调度系统',
+          description: '任务队列、Agent 执行和状态管理',
+          status: 'blocked',
+          progress: 30,
+          dependencies: ['DOMAIN-002'],
+          passes: false,
+          healthScore: 45,
+          blockedReason: '等待 API Key 提供',
+          createdAt: '2024-01-14T10:00:00Z',
+          updatedAt: '2024-01-17T10:00:00Z',
+        },
+        {
+          id: 'DOMAIN-004',
+          name: '数据分析模块',
+          description: '数据可视化和报表生成',
+          status: 'pending',
+          progress: 0,
+          dependencies: ['DOMAIN-001'],
+          passes: true,
+          healthScore: 0,
+          createdAt: '2024-01-16T10:00:00Z',
+          updatedAt: '2024-01-16T10:00:00Z',
+        },
+        {
+          id: 'DOMAIN-005',
+          name: 'API 网关',
+          description: 'API 路由和认证中间件',
+          status: 'dev_complete',
+          progress: 90,
+          dependencies: [] as string[],
+          passes: true,
+          healthScore: 85,
+          createdAt: '2024-01-11T10:00:00Z',
+          updatedAt: '2024-01-16T10:00:00Z',
+        },
+      ];
+
+      const statistics = {
+        total: domains.length,
+        pending: domains.filter(d => d.status === 'pending').length,
+        in_progress: domains.filter(d => d.status === 'in_progress').length,
+        dev_complete: domains.filter(d => d.status === 'dev_complete').length,
+        verifying: domains.filter(d => d.status === 'verifying').length,
+        healing: domains.filter(d => d.status === 'healing').length,
+        done: domains.filter(d => d.status === 'done').length,
+        blocked: domains.filter(d => d.status === 'blocked').length,
+      };
 
       res.json({
         success: true,
-        data: domains,
+        data: { domains, statistics },
       });
     } catch (error) {
       next(error);

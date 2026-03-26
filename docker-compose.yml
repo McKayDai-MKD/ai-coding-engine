@@ -40,13 +40,13 @@ services:
     networks:
       - ai-coding-network
 
-  # AI Coding Backend API
+  # AI Coding Backend API - 使用 volume 挂载代码
   backend:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: node:20-alpine
     container_name: ai-coding-backend
     restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm ci --only=production && node dist/index.js"
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -63,6 +63,9 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-glm-5}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GATES_CONFIG: ${GATES_CONFIG:-{"coverage":80,"complexity":15,"security":"high","e2e":true}}
+    volumes:
+      - ./:/app:cached           # 挂载整个项目
+      - backend_node_modules:/app/node_modules  # 匿名卷保存 node_modules
     ports:
       - "${BACKEND_PORT:-4000}:4000"
     depends_on:
@@ -73,22 +76,20 @@ services:
     networks:
       - ai-coding-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4000/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
 
-  # AI Coding Frontend
+  # AI Coding Frontend - 使用 volume 挂载代码
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: nginx:alpine
     container_name: ai-coding-frontend
     restart: unless-stopped
-    environment:
-      VITE_API_URL: ${VITE_API_URL:-http://192.168.1.231:4000}
-      VITE_WS_URL: ${VITE_WS_URL:-ws://192.168.1.231:4000}
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html:ro
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
       - "${FRONTEND_PORT:-5173}:80"
     depends_on:
@@ -119,6 +120,8 @@ volumes:
   mysql_data:
     driver: local
   redis_data:
+    driver: local
+  backend_node_modules:
     driver: local
 
 networks:
