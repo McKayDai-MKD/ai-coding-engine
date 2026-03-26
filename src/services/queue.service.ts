@@ -49,6 +49,15 @@ class QueueService {
 
     return pendingTasks[0] || null;
   }
+
+  async updateTaskStatus(taskId: string, status: string): Promise<{ success: boolean }> {
+    const task = this.tasks.find(t => t.id === taskId);
+    if (task) {
+      task.status = status;
+      return { success: true };
+    }
+    return { success: false };
+  }
 }
 
 /**

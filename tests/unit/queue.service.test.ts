@@ -44,4 +44,21 @@ describe('QueueService', () => {
       expect(task.name).toBe('任务B'); // 优先级更高的先返回
     });
   });
+
+  describe('任务状态更新', () => {
+    it('应该更新任务状态', async () => {
+      const { createQueueService } = require('../../src/services/queue.service');
+      const queue = createQueueService();
+
+      const result = await queue.addTask({
+        name: '测试任务',
+        type: 'domain',
+        priority: 1,
+      });
+
+      const updated = await queue.updateTaskStatus(result.taskId, 'in_progress');
+
+      expect(updated.success).toBe(true);
+    });
+  });
 });
