@@ -13,4 +13,21 @@ describe('KnowledgeService', () => {
       expect(knowledge).toBeDefined();
     });
   });
+
+  describe('知识存储', () => {
+    it('应该存储知识条目', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      const result = await knowledge.store({
+        title: '如何处理空值检查',
+        type: 'pattern',
+        content: '使用可选链操作符 ?. 避免空引用错误',
+        tags: ['typescript', 'null-safety'],
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.id).toBeDefined();
+    });
+  });
 });
