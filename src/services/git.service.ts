@@ -70,6 +70,11 @@ class GitService {
     await this.git.checkout(branchName);
     return { success: true };
   }
+
+  async push(): Promise<{ success: boolean }> {
+    await this.git.push();
+    return { success: true };
+  }
 }
 
 /**
