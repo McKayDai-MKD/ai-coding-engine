@@ -29,10 +29,20 @@ class KnowledgeService {
     return { success: true, id };
   }
 
-  async search(query: string): Promise<{ success: boolean; entries: KnowledgeEntry[] }> {
-    const results = this.entries.filter(e =>
-      e.title.includes(query) || e.content.includes(query)
-    );
+  async search(query: string | { tags: string[] }): Promise<{ success: boolean; entries: KnowledgeEntry[] }> {
+    let results: KnowledgeEntry[];
+
+    if (typeof query === 'string') {
+      results = this.entries.filter(e =>
+        e.title.includes(query) || e.content.includes(query)
+      );
+    } else {
+      // 按标签搜索
+      results = this.entries.filter(e =>
+        query.tags.some(tag => e.tags.includes(tag))
+      );
+    }
+
     return { success: true, entries: results };
   }
 }

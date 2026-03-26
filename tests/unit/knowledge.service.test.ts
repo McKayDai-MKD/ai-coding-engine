@@ -46,5 +46,22 @@ describe('KnowledgeService', () => {
       expect(result.success).toBe(true);
       expect(result.entries.length).toBeGreaterThan(0);
     });
+
+    it('应该能按标签检索知识', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      await knowledge.store({
+        title: 'TypeScript模式',
+        type: 'pattern',
+        content: '使用泛型提高代码复用',
+        tags: ['typescript', 'generics'],
+      });
+
+      const result = await knowledge.search({ tags: ['typescript'] });
+
+      expect(result.success).toBe(true);
+      expect(result.entries.length).toBeGreaterThan(0);
+    });
   });
 });
