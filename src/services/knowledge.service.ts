@@ -62,6 +62,15 @@ class KnowledgeService {
     }
     return { success: false };
   }
+
+  async delete(id: string): Promise<{ success: boolean }> {
+    const index = this.entries.findIndex(e => e.id === id);
+    if (index >= 0) {
+      this.entries.splice(index, 1);
+      return { success: true };
+    }
+    return { success: false };
+  }
 }
 
 /**

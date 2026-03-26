@@ -103,5 +103,24 @@ describe('KnowledgeService', () => {
       const updated = await knowledge.get(stored.id);
       expect(updated.entry.title).toBe('更新后的标题');
     });
+
+    it('应该能删除知识', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      const stored = await knowledge.store({
+        title: '待删除',
+        type: 'tip',
+        content: '内容',
+        tags: [],
+      });
+
+      const result = await knowledge.delete(stored.id);
+
+      expect(result.success).toBe(true);
+
+      const deleted = await knowledge.get(stored.id);
+      expect(deleted.success).toBe(false);
+    });
   });
 });
