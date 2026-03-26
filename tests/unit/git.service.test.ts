@@ -47,5 +47,15 @@ describe('GitService', () => {
 
       expect(result.success).toBe(true);
     });
+
+    it('应该提交更改', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const result = await git.commit('test: add test file');
+
+      expect(result.success).toBe(true);
+      expect(result.commitHash).toBeDefined();
+    });
   });
 });

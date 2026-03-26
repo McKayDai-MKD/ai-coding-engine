@@ -52,6 +52,14 @@ class GitService {
     await this.git.add(files);
     return { success: true };
   }
+
+  async commit(message: string): Promise<{ success: boolean; commitHash: string }> {
+    const result = await this.git.commit(message);
+    return {
+      success: true,
+      commitHash: result.commit,
+    };
+  }
 }
 
 /**
