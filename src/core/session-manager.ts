@@ -39,6 +39,10 @@ class SessionManager {
 
     return session;
   }
+
+  async getSession(id: string): Promise<Session | null> {
+    return this.sessions.get(id) || null;
+  }
 }
 
 /**

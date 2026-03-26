@@ -29,4 +29,21 @@ describe('SessionManager', () => {
       expect(session.status).toBe('created');
     });
   });
+
+  describe('会话获取', () => {
+    it('应该通过ID获取会话', async () => {
+      const { createSessionManager } = require('../../src/core/session-manager');
+      const manager = createSessionManager();
+
+      const created = await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-1',
+      });
+
+      const session = await manager.getSession(created.id);
+
+      expect(session).toBeDefined();
+      expect(session.id).toBe(created.id);
+    });
+  });
 });
