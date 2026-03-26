@@ -82,6 +82,7 @@ describe('HumanActionService', () => {
 
   describe('createAction', () => {
     it('应该创建 clarification 类型的介入请求', async () => {
+      mockActionRepo.findByTaskId.mockResolvedValue([]);
       mockActionRepo.create.mockResolvedValue(mockPendingAction);
 
       const action = await service.createAction({
@@ -101,6 +102,7 @@ describe('HumanActionService', () => {
     });
 
     it('应该创建 choice 类型的介入请求（带选项）', async () => {
+      mockActionRepo.findByTaskId.mockResolvedValue([]);
       mockActionRepo.create.mockResolvedValue(mockChoiceAction);
 
       const options = [
@@ -137,6 +139,7 @@ describe('HumanActionService', () => {
         title: '自动修复失败',
         description: '已尝试3次修复仍未通过验证',
       };
+      mockActionRepo.findByTaskId.mockResolvedValue([]);
       mockActionRepo.create.mockResolvedValue(fixFailedAction);
 
       const action = await service.createAction({
