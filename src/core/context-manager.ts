@@ -17,6 +17,10 @@ class ContextManager {
   set(key: string, value: any): void {
     this.context.set(key, value);
   }
+
+  delete(key: string): void {
+    this.context.delete(key);
+  }
 }
 
 /**

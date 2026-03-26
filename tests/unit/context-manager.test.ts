@@ -24,4 +24,16 @@ describe('ContextManager', () => {
       expect(cm.get('userId')).toBe('user-123');
     });
   });
+
+  describe('上下文删除', () => {
+    it('应该删除上下文值', () => {
+      const { createContextManager } = require('../../src/core/context-manager');
+      const cm = createContextManager();
+
+      cm.set('userId', 'user-123');
+      cm.delete('userId');
+
+      expect(cm.get('userId')).toBeUndefined();
+    });
+  });
 });
