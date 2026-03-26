@@ -91,5 +91,14 @@ describe('GitService', () => {
 
       expect(result.success).toBe(true);
     });
+
+    it('应该从远程仓库拉取', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const result = await git.pull();
+
+      expect(result.success).toBe(true);
+    });
   });
 });
