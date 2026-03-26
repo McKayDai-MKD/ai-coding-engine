@@ -46,4 +46,21 @@ describe('SessionManager', () => {
       expect(session.id).toBe(created.id);
     });
   });
+
+  describe('会话状态更新', () => {
+    it('应该更新会话状态', async () => {
+      const { createSessionManager } = require('../../src/core/session-manager');
+      const manager = createSessionManager();
+
+      const created = await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-1',
+      });
+
+      await manager.updateStatus(created.id, 'running');
+
+      const session = await manager.getSession(created.id);
+      expect(session.status).toBe('running');
+    });
+  });
 });

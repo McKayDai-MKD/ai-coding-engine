@@ -43,6 +43,13 @@ class SessionManager {
   async getSession(id: string): Promise<Session | null> {
     return this.sessions.get(id) || null;
   }
+
+  async updateStatus(id: string, status: string): Promise<void> {
+    const session = this.sessions.get(id);
+    if (session) {
+      session.status = status;
+    }
+  }
 }
 
 /**
