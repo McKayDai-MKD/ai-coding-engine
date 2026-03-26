@@ -9,6 +9,7 @@
  */
 class StateMachine {
   private currentState: string = 'idle';
+  private transitions: Map<string, string[]> = new Map();
 
   getCurrentState(): string {
     return this.currentState;
@@ -16,6 +17,20 @@ class StateMachine {
 
   transition(newState: string): void {
     this.currentState = newState;
+  }
+
+  defineTransitions(transitions: Record<string, string[]>): void {
+    for (const [from, toStates] of Object.entries(transitions)) {
+      this.transitions.set(from, toStates);
+    }
+  }
+
+  canTransition(toState: string): boolean {
+    const allowedTransitions = this.transitions.get(this.currentState);
+    if (!allowedTransitions) {
+      return true; // 没有定义转换规则时，允许任意转换
+    }
+    return allowedTransitions.includes(toState);
   }
 }
 

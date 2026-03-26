@@ -34,5 +34,19 @@ describe('StateMachine', () => {
 
       expect(sm.getCurrentState()).toBe('running');
     });
+
+    it('应该验证转换是否合法', () => {
+      const { createStateMachine } = require('../../src/core/state-machine');
+      const sm = createStateMachine();
+
+      // 定义允许的转换: idle -> running
+      sm.defineTransitions({
+        idle: ['running'],
+        running: ['completed', 'failed'],
+      });
+
+      expect(sm.canTransition('running')).toBe(true);
+      expect(sm.canTransition('completed')).toBe(false);
+    });
   });
 });
