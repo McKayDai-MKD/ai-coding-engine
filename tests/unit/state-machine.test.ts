@@ -13,4 +13,15 @@ describe('StateMachine', () => {
       expect(sm).toBeDefined();
     });
   });
+
+  describe('状态获取', () => {
+    it('应该获取当前状态', () => {
+      const { createStateMachine } = require('../../src/core/state-machine');
+      const sm = createStateMachine();
+
+      const state = sm.getCurrentState();
+
+      expect(state).toBe('idle');
+    });
+  });
 });
