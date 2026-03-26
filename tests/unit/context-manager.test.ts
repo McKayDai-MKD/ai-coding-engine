@@ -53,4 +53,17 @@ describe('ContextManager', () => {
       });
     });
   });
+
+  describe('清空上下文', () => {
+    it('应该清空所有上下文', () => {
+      const { createContextManager } = require('../../src/core/context-manager');
+      const cm = createContextManager();
+
+      cm.set('userId', 'user-123');
+      cm.set('taskId', 'task-456');
+      cm.clear();
+
+      expect(cm.getAll()).toEqual({});
+    });
+  });
 });

@@ -29,6 +29,10 @@ class ContextManager {
     }
     return result;
   }
+
+  clear(): void {
+    this.context.clear();
+  }
 }
 
 /**
