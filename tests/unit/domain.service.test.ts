@@ -120,4 +120,19 @@ describe('DomainService', () => {
       expect(canStart2).toBe(true);
     });
   });
+
+  describe('域列表', () => {
+    it('应该获取下一个可开发的域', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domainService = createDomainService();
+
+      await domainService.create({ name: '域A', description: '优先级1', priority: 1 });
+      await domainService.create({ name: '域B', description: '优先级2', priority: 2 });
+
+      const next = await domainService.getNextDomain();
+
+      expect(next).toBeDefined();
+      expect(next.name).toBe('域A'); // 优先级最高
+    });
+  });
 });

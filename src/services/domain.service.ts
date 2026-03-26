@@ -92,6 +92,27 @@ class DomainService {
 
     return true;
   }
+
+  async getNextDomain(): Promise<Domain | null> {
+    // 获取所有 pending 状态且依赖已完成的域
+    const available = this.domains.filter(
+      d => d.status === 'pending'
+    );
+
+    // 检查依赖
+    const ready = [];
+    for (const domain of available) {
+      const canStart = await this.canStart(domain.id);
+      if (canStart) {
+        ready.push(domain);
+      }
+    }
+
+    // 按优先级排序
+    ready.sort((a, b) => a.priority - b.priority);
+
+    return ready[0] || null;
+  }
 }
 
 /**
