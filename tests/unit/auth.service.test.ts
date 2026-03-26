@@ -1,0 +1,16 @@
+/**
+ * AuthService 认证服务测试
+ *
+ * 严格 TDD：一次一个测试
+ */
+
+describe('AuthService', () => {
+  describe('实例创建', () => {
+    it('应该创建 AuthService 实例', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      expect(auth).toBeDefined();
+    });
+  });
+});
