@@ -71,4 +71,22 @@ describe('TestGeneratorService', () => {
       expect(result.code).toContain('age');
     });
   });
+
+  describe('集成测试生成', () => {
+    it('应该生成集成测试代码', async () => {
+      const { createTestGeneratorService } = require('../../src/services/test-generator.service');
+      const generator = createTestGeneratorService();
+
+      const result = await generator.generateIntegration({
+        serviceName: 'UserService',
+        methods: ['create', 'findById', 'update'],
+        dependencies: ['Database', 'Logger'],
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.code).toContain('UserService');
+      expect(result.code).toContain('create');
+      expect(result.code).toContain('findById');
+    });
+  });
 });

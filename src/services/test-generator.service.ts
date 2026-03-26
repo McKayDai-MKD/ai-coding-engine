@@ -80,6 +80,37 @@ ${fieldsCode}
 
     return { success: true, code };
   }
+
+  async generateIntegration(options: {
+    serviceName: string;
+    methods: string[];
+    dependencies: string[];
+  }): Promise<{ success: boolean; code: string }> {
+    const methodTests = options.methods.map(method => `  it('应该测试 ${method} 方法', async () => {
+    // Arrange
+    const service = new ${options.serviceName}();
+
+    // Act
+    const result = await service.${method}();
+
+    // Assert
+    expect(result).toBeDefined();
+  });`).join('\n\n');
+
+    const code = `describe('${options.serviceName} 集成测试', () => {
+  beforeAll(() => {
+    // 初始化依赖: ${options.dependencies.join(', ')}
+  });
+
+  afterAll(() => {
+    // 清理
+  });
+
+${methodTests}
+});`;
+
+    return { success: true, code };
+  }
 }
 
 /**
