@@ -33,6 +33,15 @@
 | Health Service | `src/services/health.service.ts` | 8 | ✅ |
 | E2E Runner | `src/services/e2e-runner.service.ts` | 7 | ✅ |
 | Test Generator | `src/services/test-generator.service.ts` | 7 | ✅ |
+| Auth Service | `src/services/auth.service.ts` | 9 | ✅ |
+| Metrics Service | `src/services/metrics.service.ts` | 9 | ✅ |
+| Config Service | `src/services/config.service.ts` | 8 | ✅ |
+| CICD Service | `src/services/cicd.service.ts` | 8 | ✅ |
+| Token Service | `src/services/token.service.ts` | 8 | ✅ |
+| Stream Service | `src/services/stream.service.ts` | 10 | ✅ |
+| Ollama Service | `src/services/ollama.service.ts` | 10 | ✅ |
+| Cache Service | `src/services/cache.service.ts` | 12 | ✅ |
+| Alert Service | `src/services/alert.service.ts` | 10 | ✅ |
 
 ### Agent 模块
 
@@ -43,6 +52,39 @@
 | Builder Agent | `src/agents/builder.agent.ts` | 8 | ✅ |
 | Verifier Agent | `src/agents/verifier.agent.ts` | 8 | ✅ |
 | Healer Agent | `src/agents/healer.agent.ts` | 8 | ✅ |
+| Planner Agent | `src/agents/planner.agent.ts` | 6 | ✅ |
+| Reviewer Agent | `src/agents/reviewer.agent.ts` | 6 | ✅ |
+| Deployer Agent | `src/agents/deployer.agent.ts` | 6 | ✅ |
+| Reporter Agent | `src/agents/reporter.agent.ts` | 7 | ✅ |
+
+### API 路由模块
+
+| 模块 | 测试数 | 状态 |
+|------|--------|------|
+| Tasks API | 8 | ✅ |
+| Agents API | 6 | ✅ |
+| Dashboard API | 6 | ✅ |
+| Sessions API | 6 | ✅ |
+| Metrics API | 6 | ✅ |
+
+### 前端模块 (Frontend)
+
+| 模块 | 文件 | 测试数 | 状态 |
+|------|------|--------|------|
+| ApiClient | `frontend/src/utils/api-client.ts` | 4 | ✅ |
+| useApi Hook | `frontend/src/hooks/useApi.ts` | 3 | ✅ |
+| useWebSocket Hook | `frontend/src/hooks/useWebSocket.ts` | 4 | ✅ |
+| useLocalStorage Hook | `frontend/src/hooks/useLocalStorage.ts` | 5 | ✅ |
+| useDebounce Hook | `frontend/src/hooks/useDebounce.ts` | 3 | ✅ |
+| Dashboard | `frontend/src/components/Dashboard.tsx` | 5 | ✅ |
+| TaskList | `frontend/src/components/TaskList.tsx` | 5 | ✅ |
+| AgentList | `frontend/src/components/AgentList.tsx` | 5 | ✅ |
+| HealthStatus | `frontend/src/components/HealthStatus.tsx` | 5 | ✅ |
+| LogViewer | `frontend/src/components/LogViewer.tsx` | 4 | ✅ |
+| Loading | `frontend/src/components/Loading.tsx` | 3 | ✅ |
+| Error | `frontend/src/components/Error.tsx` | 4 | ✅ |
+| Settings | `frontend/src/components/Settings.tsx` | 5 | ✅ |
+| App | `frontend/src/App.tsx` | 2 | ✅ |
 
 ### 集成测试
 
@@ -57,13 +99,40 @@
 | E2E System | 3 | ✅ |
 | Database Integration | 4 | ✅ |
 | Knowledge Integration | 3 | ✅ |
+| LLM Integration | 3 | ✅ |
+
+### E2E 测试
+
+| 测试文件 | 测试数 | 状态 |
+|----------|--------|------|
+| WebSocket E2E | 5 | ✅ |
 
 ## 测试统计
 
-- **总测试数**: 288
-- **通过**: 284
+### 后端
+- **总测试数**: 441
+- **通过**: 437
 - **跳过**: 4
-- **测试套件**: 33
+- **测试套件**: 53
+
+### 前端
+- **总测试数**: 57
+- **通过**: 57
+- **测试套件**: 14
+
+## 技术栈
+
+### 后端
+- Node.js + TypeScript
+- Express.js (API 服务器)
+- WebSocket (实时通信)
+- Jest (测试框架)
+
+### 前端
+- React 18 + TypeScript
+- Vite (构建工具)
+- React Router (路由)
+- Jest + React Testing Library (测试)
 
 ## 开发方法论
 
@@ -72,3 +141,11 @@
 2. **Green**: 编写最小代码使测试通过
 3. **Commit**: 提交代码
 4. **Repeat**: 重复以上步骤
+
+## 待开发功能
+
+1. **数据库持久化** - SQLite/PostgreSQL 集成
+2. **Docker 部署** - 容器化部署
+3. **CI/CD Pipeline** - GitHub Actions
+4. **监控仪表盘** - Grafana 集成
+5. **API 文档** - OpenAPI/Swagger
