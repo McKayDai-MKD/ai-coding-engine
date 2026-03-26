@@ -32,8 +32,8 @@ describe('Docker Configuration', () => {
       expect(dockerfileContent).toContain('AS production');
     });
 
-    it('应该暴露端口 3000', () => {
-      expect(dockerfileContent).toContain('EXPOSE 3000');
+    it('应该暴露端口 4000', () => {
+      expect(dockerfileContent).toContain('EXPOSE 4000');
     });
 
     it('应该定义健康检查', () => {

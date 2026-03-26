@@ -7,11 +7,66 @@
 import request from 'supertest';
 import express from 'express';
 import { createApiRouter } from '../../src/api/routes';
+import { Database } from '../../src/db/database';
+import { TaskRepository } from '../../src/db/repositories/task.repository';
+import { HumanActionRepository } from '../../src/db/repositories/human-action.repository';
+import { SessionRepository } from '../../src/db/repositories/session.repository';
+
+// Mock Database
+jest.mock('../../src/db/database');
+
+// Mock repositories
+jest.mock('../../src/db/repositories/task.repository');
+jest.mock('../../src/db/repositories/human-action.repository');
+jest.mock('../../src/db/repositories/session.repository');
 
 describe('API Integration', () => {
   let app: express.Application;
+  let mockTaskRepo: jest.Mocked<TaskRepository>;
+  let mockActionRepo: jest.Mocked<HumanActionRepository>;
+  let mockSessionRepo: jest.Mocked<SessionRepository>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
+
+    mockTaskRepo = {
+      create: jest.fn(),
+      findById: jest.fn(),
+      findByFilter: jest.fn().mockResolvedValue([]),
+      update: jest.fn(),
+      delete: jest.fn(),
+      deleteById: jest.fn(),
+      getStatistics: jest.fn().mockResolvedValue({
+        total: 0,
+        pending: 0,
+        inProgress: 0,
+        completed: 0,
+        failed: 0,
+      }),
+    } as unknown as jest.Mocked<TaskRepository>;
+
+    mockActionRepo = {
+      create: jest.fn(),
+      findById: jest.fn(),
+      findPending: jest.fn().mockResolvedValue([]),
+      findByTaskId: jest.fn().mockResolvedValue([]),
+      respond: jest.fn(),
+      findAll: jest.fn().mockResolvedValue([]),
+    } as unknown as jest.Mocked<HumanActionRepository>;
+
+    mockSessionRepo = {
+      findById: jest.fn(),
+      findByTaskId: jest.fn(),
+      getSessionsByTaskId: jest.fn().mockResolvedValue([]),
+      create: jest.fn(),
+      update: jest.fn(),
+    } as unknown as jest.Mocked<SessionRepository>;
+
+    (Database.getInstance as jest.Mock).mockReturnValue({});
+    (TaskRepository as jest.Mock).mockImplementation(() => mockTaskRepo);
+    (HumanActionRepository as jest.Mock).mockImplementation(() => mockActionRepo);
+    (SessionRepository as jest.Mock).mockImplementation(() => mockSessionRepo);
+
     app = express();
     app.use(express.json());
     app.use('/api', createApiRouter());
@@ -29,6 +84,21 @@ describe('API Integration', () => {
 
   describe('Tasks API', () => {
     it('应该创建任务', async () => {
+      const mockTask = {
+        id: 'TASK-001',
+        name: 'Test Task',
+        description: 'Test description',
+        status: 'pending',
+        priority: 1,
+        type: 'domain',
+        requirements: null,
+        result: null,
+        error: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      mockTaskRepo.create.mockResolvedValue(mockTask);
+
       const response = await request(app)
         .post('/api/tasks')
         .send({
@@ -56,6 +126,8 @@ describe('API Integration', () => {
     });
 
     it('应该获取任务列表', async () => {
+      mockTaskRepo.findByFilter.mockResolvedValue([]);
+
       const response = await request(app).get('/api/tasks');
 
       expect(response.status).toBe(200);

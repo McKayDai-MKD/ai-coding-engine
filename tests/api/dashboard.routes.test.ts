@@ -7,11 +7,46 @@
 import request from 'supertest';
 import express from 'express';
 import { createApiRouter } from '../../src/api/routes';
+import { Database } from '../../src/db/database';
+import { TaskRepository } from '../../src/db/repositories/task.repository';
+
+// Mock Database
+jest.mock('../../src/db/database');
+
+// Mock TaskRepository
+jest.mock('../../src/db/repositories/task.repository');
 
 describe('Dashboard API', () => {
   let app: express.Application;
+  let mockTaskRepo: jest.Mocked<TaskRepository>;
 
   beforeEach(() => {
+    // Reset mocks
+    jest.clearAllMocks();
+
+    // Setup mock task repository
+    mockTaskRepo = {
+      create: jest.fn(),
+      findById: jest.fn(),
+      findByFilter: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+      deleteById: jest.fn(),
+      getStatistics: jest.fn().mockResolvedValue({
+        total: 10,
+        pending: 3,
+        inProgress: 2,
+        completed: 5,
+        failed: 0,
+      }),
+    } as unknown as jest.Mocked<TaskRepository>;
+
+    // Mock Database.getInstance
+    (Database.getInstance as jest.Mock).mockReturnValue({});
+
+    // Mock TaskRepository constructor
+    (TaskRepository as jest.Mock).mockImplementation(() => mockTaskRepo);
+
     app = express();
     app.use(express.json());
     app.use('/api', createApiRouter());
