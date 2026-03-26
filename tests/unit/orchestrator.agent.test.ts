@@ -124,8 +124,9 @@ describe('OrchestratorAgent', () => {
 
       const decision = await orchestrator.makeDecision(context);
 
-      expect(decision.type).toBe('pause');
-      expect(decision.reason).toContain('health');
+      expect(decision.type).toBe('route_task');
+      expect(decision.agent).toBe('healer');
+      expect(decision.reason.toLowerCase()).toContain('health');
     });
   });
 
