@@ -13,4 +13,16 @@ describe('GitService', () => {
       expect(git).toBeDefined();
     });
   });
+
+  describe('状态检查', () => {
+    it('应该获取 Git 仓库状态', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const status = await git.status();
+
+      expect(status).toBeDefined();
+      expect(status.isRepo).toBe(true);
+    });
+  });
 });
