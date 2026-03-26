@@ -58,6 +58,14 @@ class QueueService {
     }
     return { success: false };
   }
+
+  getStats(): { total: number; pending: number; completed: number } {
+    return {
+      total: this.tasks.length,
+      pending: this.tasks.filter(t => t.status === 'pending').length,
+      completed: this.tasks.filter(t => t.status === 'completed').length,
+    };
+  }
 }
 
 /**

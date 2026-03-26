@@ -61,4 +61,22 @@ describe('QueueService', () => {
       expect(updated.success).toBe(true);
     });
   });
+
+  describe('队列统计', () => {
+    it('应该返回队列统计信息', async () => {
+      const { createQueueService } = require('../../src/services/queue.service');
+      const queue = createQueueService();
+
+      await queue.addTask({ name: '任务A', type: 'domain', priority: 1 });
+      await queue.addTask({ name: '任务B', type: 'domain', priority: 2 });
+      const result = await queue.addTask({ name: '任务C', type: 'domain', priority: 3 });
+      await queue.updateTaskStatus(result.taskId, 'completed');
+
+      const stats = queue.getStats();
+
+      expect(stats.total).toBe(3);
+      expect(stats.pending).toBe(2);
+      expect(stats.completed).toBe(1);
+    });
+  });
 });
