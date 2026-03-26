@@ -75,6 +75,23 @@ class DomainService {
     }
     return { success: false };
   }
+
+  async canStart(domainId: string): Promise<boolean> {
+    const domain = this.domains.find(d => d.id === domainId);
+    if (!domain || domain.dependencies.length === 0) {
+      return true;
+    }
+
+    // 检查所有依赖是否已完成
+    for (const depId of domain.dependencies) {
+      const dep = this.domains.find(d => d.id === depId);
+      if (!dep || dep.status !== 'completed') {
+        return false;
+      }
+    }
+
+    return true;
+  }
 }
 
 /**

@@ -92,5 +92,32 @@ describe('DomainService', () => {
       const updated = await domain.get(domainB.domainId);
       expect(updated.domain.dependencies).toContain(domainA.domainId);
     });
+
+    it('应该检查依赖是否全部完成', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domainService = createDomainService();
+
+      const domainA = await domainService.create({
+        name: '域A',
+        description: '基础域',
+        priority: 1,
+      });
+
+      const domainB = await domainService.create({
+        name: '域B',
+        description: '依赖域A',
+        priority: 2,
+      });
+      await domainService.addDependency(domainB.domainId, domainA.domainId);
+
+      // 域A未完成时，域B不可开始
+      const canStart1 = await domainService.canStart(domainB.domainId);
+      expect(canStart1).toBe(false);
+
+      // 域A完成后，域B可开始
+      await domainService.updateStatus(domainA.domainId, 'completed');
+      const canStart2 = await domainService.canStart(domainB.domainId);
+      expect(canStart2).toBe(true);
+    });
   });
 });
