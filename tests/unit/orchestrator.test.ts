@@ -82,4 +82,17 @@ describe('Orchestrator', () => {
       expect(result.action).toBe('start_task');
     });
   });
+
+  describe('系统状态', () => {
+    it('应该获取系统状态', () => {
+      const { createOrchestrator } = require('../../src/core/orchestrator');
+      const orchestrator = createOrchestrator();
+
+      const status = orchestrator.getStatus();
+
+      expect(status.isRunning).toBeDefined();
+      expect(status.currentTask).toBeDefined();
+      expect(status.pendingTasks).toBeDefined();
+    });
+  });
 });

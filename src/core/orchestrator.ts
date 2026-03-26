@@ -9,6 +9,9 @@
  */
 class Orchestrator {
   private services: Map<string, any> = new Map();
+  private isRunning: boolean = false;
+  private currentTask: any = null;
+  private pendingTasks: any[] = [];
 
   registerService(name: string, service: any): void {
     this.services.set(name, service);
@@ -72,6 +75,14 @@ class Orchestrator {
       default:
         return { success: false, action };
     }
+  }
+
+  getStatus(): { isRunning: boolean; currentTask: any; pendingTasks: any[] } {
+    return {
+      isRunning: this.isRunning,
+      currentTask: this.currentTask,
+      pendingTasks: this.pendingTasks,
+    };
   }
 }
 
