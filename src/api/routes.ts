@@ -26,6 +26,18 @@ interface Agent {
 }
 
 /**
+ * Session 类型
+ */
+interface Session {
+  id: string;
+  task: string;
+  agentType: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
  * 内存任务存储（开发阶段）
  */
 const taskStore: Map<string, Task> = new Map();
@@ -43,6 +55,11 @@ const agentStore: Map<string, Agent> = new Map([
   ['deployer', { type: 'deployer', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
   ['reporter', { type: 'reporter', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
 ]);
+
+/**
+ * 内存 Session 存储（开发阶段）
+ */
+const sessionStore: Map<string, Session> = new Map();
 
 /**
  * 创建路由器
@@ -471,17 +488,94 @@ export function createApiRouter(): express.Router {
     try {
       const { limit = 50, offset = 0 } = req.query;
 
-      // TODO: 从数据库获取会话列表
-      const sessions: unknown[] = [];
+      const allSessions = Array.from(sessionStore.values());
+      const sessions = allSessions.slice(Number(offset), Number(offset) + Number(limit));
 
       res.json({
         success: true,
         data: {
           sessions,
-          total: sessions.length,
+          total: allSessions.length,
           limit: Number(limit),
           offset: Number(offset),
         },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 创建会话
+  router.post('/sessions', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { task, agentType } = req.body;
+
+      const session: Session = {
+        id: `SESSION-${uuidv4().substring(0, 8).toUpperCase()}`,
+        task,
+        agentType,
+        status: 'created',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      sessionStore.set(session.id, session);
+
+      res.status(201).json({
+        success: true,
+        data: session,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 获取会话详情
+  router.get('/sessions/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const session = sessionStore.get(id);
+
+      if (!session) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Session not found',
+          },
+        });
+      }
+
+      res.json({
+        success: true,
+        data: session,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 删除会话
+  router.delete('/sessions/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+
+      const deleted = sessionStore.delete(id);
+
+      if (!deleted) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Session not found',
+          },
+        });
+      }
+
+      res.json({
+        success: true,
+        data: { id },
       });
     } catch (error) {
       next(error);
