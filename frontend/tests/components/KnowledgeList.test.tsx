@@ -8,7 +8,7 @@
  * - 搜索功能
  */
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { KnowledgeList } from '../../src/components/KnowledgeList';
 
 // Mock useApi hook

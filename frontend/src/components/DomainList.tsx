@@ -142,7 +142,7 @@ export function DomainList() {
                 className="status-badge"
                 style={{ backgroundColor: getStatusColor(domain.status) }}
               >
-                {domain.status}
+                {STATUS_LABELS[domain.status] || domain.status}
               </span>
               <span className="passes-status">
                 {domain.passes ? '✓ Passes' : '✗ Not Passed'}

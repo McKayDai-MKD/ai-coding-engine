@@ -163,7 +163,7 @@ export function KnowledgeList() {
           <div key={entry.id} className="entry-card">
             <div className="entry-header">
               <h3>{entry.title}</h3>
-              <span className="entry-type">{entry.type}</span>
+              <span className="entry-type">{TYPE_LABELS[entry.type] || entry.type}</span>
             </div>
 
             <p className="entry-summary">{entry.summary}</p>
