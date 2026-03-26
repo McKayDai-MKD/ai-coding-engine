@@ -75,6 +75,11 @@ class GitService {
     await this.git.push();
     return { success: true };
   }
+
+  async pull(): Promise<{ success: boolean }> {
+    await this.git.pull();
+    return { success: true };
+  }
 }
 
 /**
