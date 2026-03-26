@@ -42,4 +42,21 @@ describe('E2ERunnerService', () => {
       expect(status.currentSuite).toBeDefined();
     });
   });
+
+  describe('测试历史', () => {
+    it('应该记录测试运行历史', async () => {
+      const { createE2ERunnerService } = require('../../src/services/e2e-runner.service');
+      const runner = createE2ERunnerService();
+
+      await runner.runSuite({
+        name: '测试套件A',
+        tests: ['测试1', '测试2'],
+      });
+
+      const history = runner.getHistory();
+
+      expect(history.length).toBeGreaterThan(0);
+      expect(history[0].suiteName).toBe('测试套件A');
+    });
+  });
 });
