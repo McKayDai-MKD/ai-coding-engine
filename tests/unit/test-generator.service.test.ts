@@ -32,4 +32,22 @@ describe('TestGeneratorService', () => {
       expect(result.code).toContain('add');
     });
   });
+
+  describe('边界测试生成', () => {
+    it('应该生成边界条件测试', async () => {
+      const { createTestGeneratorService } = require('../../src/services/test-generator.service');
+      const generator = createTestGeneratorService();
+
+      const result = await generator.generateEdgeCases({
+        functionName: 'divide',
+        parameters: ['a', 'b'],
+        returnType: 'number',
+        edgeCases: ['b为0', 'a为负数'],
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.code).toContain('b为0');
+      expect(result.code).toContain('a为负数');
+    });
+  });
 });

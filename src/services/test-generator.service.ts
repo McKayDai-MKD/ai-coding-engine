@@ -30,6 +30,27 @@ class TestGeneratorService {
 
     return { success: true, code };
   }
+
+  async generateEdgeCases(options: {
+    functionName: string;
+    parameters: string[];
+    returnType: string;
+    edgeCases: string[];
+  }): Promise<{ success: boolean; code: string }> {
+    const testCases = options.edgeCases.map(edge => `  it('边界测试: ${edge}', () => {
+    // Arrange - ${edge}
+    // TODO: 设置边界条件
+
+    // Act & Assert
+    expect(() => ${options.functionName}(${options.parameters.join(', ')})).not.toThrow();
+  });`).join('\n\n');
+
+    const code = `describe('${options.functionName} 边界测试', () => {
+${testCases}
+});`;
+
+    return { success: true, code };
+  }
 }
 
 /**
