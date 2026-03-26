@@ -41,6 +41,11 @@ class StateMachine {
   getHistory(): string[] {
     return [...this.history];
   }
+
+  reset(): void {
+    this.currentState = 'idle';
+    this.history = ['idle'];
+  }
 }
 
 /**

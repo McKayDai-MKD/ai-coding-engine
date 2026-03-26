@@ -84,4 +84,22 @@ describe('StateMachine', () => {
       expect(history[2]).toBe('completed');
     });
   });
+
+  describe('重置', () => {
+    it('应该重置状态机到初始状态', () => {
+      const { createStateMachine } = require('../../src/core/state-machine');
+      const sm = createStateMachine();
+
+      sm.defineTransitions({
+        idle: ['running'],
+        running: ['completed'],
+      });
+
+      sm.transition('running');
+      sm.reset();
+
+      expect(sm.getCurrentState()).toBe('idle');
+      expect(sm.getHistory()).toEqual(['idle']);
+    });
+  });
 });
