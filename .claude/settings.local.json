@@ -8,7 +8,8 @@
       "Bash(npx jest:*)",
       "Bash(git commit:*)",
       "Bash(git push:*)",
-      "Bash(ls -la *.md)"
+      "Bash(ls -la *.md)",
+      "Bash(git checkout:*)"
     ]
   }
 }
