@@ -101,4 +101,30 @@ describe('SessionManager', () => {
       expect(session).toBeNull();
     });
   });
+
+  describe('按任务查询', () => {
+    it('应该按任务ID获取会话', async () => {
+      const { createSessionManager } = require('../../src/core/session-manager');
+      const manager = createSessionManager();
+
+      await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-1',
+      });
+
+      await manager.createSession({
+        agentType: 'verifier',
+        taskId: 'task-1',
+      });
+
+      await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-2',
+      });
+
+      const sessions = await manager.getSessionsByTask('task-1');
+
+      expect(sessions).toHaveLength(2);
+    });
+  });
 });

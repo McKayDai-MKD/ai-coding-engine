@@ -58,6 +58,12 @@ class SessionManager {
   async deleteSession(id: string): Promise<void> {
     this.sessions.delete(id);
   }
+
+  async getSessionsByTask(taskId: string): Promise<Session[]> {
+    return Array.from(this.sessions.values()).filter(
+      session => session.taskId === taskId
+    );
+  }
 }
 
 /**
