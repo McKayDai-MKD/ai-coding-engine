@@ -48,5 +48,18 @@ describe('StateMachine', () => {
       expect(sm.canTransition('running')).toBe(true);
       expect(sm.canTransition('completed')).toBe(false);
     });
+
+    it('非法转换应该抛出错误', () => {
+      const { createStateMachine } = require('../../src/core/state-machine');
+      const sm = createStateMachine();
+
+      sm.defineTransitions({
+        idle: ['running'],
+        running: ['completed', 'failed'],
+      });
+
+      // 非法转换: idle -> completed
+      expect(() => sm.transition('completed')).toThrow('非法状态转换');
+    });
   });
 });

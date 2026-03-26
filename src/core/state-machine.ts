@@ -16,6 +16,9 @@ class StateMachine {
   }
 
   transition(newState: string): void {
+    if (!this.canTransition(newState)) {
+      throw new Error(`非法状态转换: ${this.currentState} -> ${newState}`);
+    }
     this.currentState = newState;
   }
 
