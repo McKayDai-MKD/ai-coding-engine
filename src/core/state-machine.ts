@@ -10,6 +10,7 @@
 class StateMachine {
   private currentState: string = 'idle';
   private transitions: Map<string, string[]> = new Map();
+  private history: string[] = ['idle'];
 
   getCurrentState(): string {
     return this.currentState;
@@ -20,6 +21,7 @@ class StateMachine {
       throw new Error(`非法状态转换: ${this.currentState} -> ${newState}`);
     }
     this.currentState = newState;
+    this.history.push(newState);
   }
 
   defineTransitions(transitions: Record<string, string[]>): void {
@@ -34,6 +36,10 @@ class StateMachine {
       return true; // 没有定义转换规则时，允许任意转换
     }
     return allowedTransitions.includes(toState);
+  }
+
+  getHistory(): string[] {
+    return [...this.history];
   }
 }
 

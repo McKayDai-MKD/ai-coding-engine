@@ -62,4 +62,26 @@ describe('StateMachine', () => {
       expect(() => sm.transition('completed')).toThrow('非法状态转换');
     });
   });
+
+  describe('状态历史', () => {
+    it('应该记录状态转换历史', () => {
+      const { createStateMachine } = require('../../src/core/state-machine');
+      const sm = createStateMachine();
+
+      sm.defineTransitions({
+        idle: ['running'],
+        running: ['completed'],
+      });
+
+      sm.transition('running');
+      sm.transition('completed');
+
+      const history = sm.getHistory();
+
+      expect(history).toHaveLength(3); // idle -> running -> completed
+      expect(history[0]).toBe('idle');
+      expect(history[1]).toBe('running');
+      expect(history[2]).toBe('completed');
+    });
+  });
 });
