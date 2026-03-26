@@ -33,6 +33,12 @@ class ContextManager {
   clear(): void {
     this.context.clear();
   }
+
+  merge(data: Record<string, any>): void {
+    for (const [key, value] of Object.entries(data)) {
+      this.context.set(key, value);
+    }
+  }
 }
 
 /**

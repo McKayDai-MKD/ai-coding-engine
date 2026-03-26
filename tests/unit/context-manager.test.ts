@@ -66,4 +66,20 @@ describe('ContextManager', () => {
       expect(cm.getAll()).toEqual({});
     });
   });
+
+  describe('合并上下文', () => {
+    it('应该合并多个上下文', () => {
+      const { createContextManager } = require('../../src/core/context-manager');
+      const cm = createContextManager();
+
+      cm.set('userId', 'user-123');
+      cm.merge({ taskId: 'task-456', status: 'active' });
+
+      expect(cm.getAll()).toEqual({
+        userId: 'user-123',
+        taskId: 'task-456',
+        status: 'active',
+      });
+    });
+  });
 });
