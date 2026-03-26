@@ -13,4 +13,21 @@ describe('HealthService', () => {
       expect(health).toBeDefined();
     });
   });
+
+  describe('健康度计算', () => {
+    it('应该计算整体健康度分数', async () => {
+      const { createHealthService } = require('../../src/services/health.service');
+      const health = createHealthService();
+
+      const report = await health.calculate({
+        coverage: 85,
+        complexity: 10,
+        lintErrors: 2,
+        securityIssues: 0,
+      });
+
+      expect(report.score).toBeGreaterThan(0);
+      expect(report.score).toBeLessThanOrEqual(100);
+    });
+  });
 });
