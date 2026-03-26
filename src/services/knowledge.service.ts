@@ -53,6 +53,15 @@ class KnowledgeService {
     }
     return { success: false };
   }
+
+  async update(id: string, updates: Partial<KnowledgeEntry>): Promise<{ success: boolean }> {
+    const index = this.entries.findIndex(e => e.id === id);
+    if (index >= 0) {
+      this.entries[index] = { ...this.entries[index], ...updates };
+      return { success: true };
+    }
+    return { success: false };
+  }
 }
 
 /**

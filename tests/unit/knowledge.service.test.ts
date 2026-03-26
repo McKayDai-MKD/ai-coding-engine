@@ -82,5 +82,26 @@ describe('KnowledgeService', () => {
       expect(result.success).toBe(true);
       expect(result.entry.title).toBe('测试知识');
     });
+
+    it('应该能更新知识内容', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      const stored = await knowledge.store({
+        title: '原始标题',
+        type: 'tip',
+        content: '原始内容',
+        tags: [],
+      });
+
+      const result = await knowledge.update(stored.id, {
+        title: '更新后的标题',
+      });
+
+      expect(result.success).toBe(true);
+
+      const updated = await knowledge.get(stored.id);
+      expect(updated.entry.title).toBe('更新后的标题');
+    });
   });
 });
