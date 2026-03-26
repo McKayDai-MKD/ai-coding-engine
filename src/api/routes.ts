@@ -633,5 +633,82 @@ export function createApiRouter(): express.Router {
     }
   });
 
+  // 系统指标
+  router.get('/metrics', (_req: Request, res: Response) => {
+    const memoryUsage = process.memoryUsage();
+    const cpuUsage = process.cpuUsage();
+
+    const metricsData = {
+      requests: {
+        total: 0,
+        successful: 0,
+        failed: 0,
+      },
+      responseTime: {
+        avg: 0,
+        min: 0,
+        max: 0,
+        p95: 0,
+      },
+      errorRate: 0,
+      system: {
+        memory: {
+          heapUsed: Math.round(memoryUsage.heapUsed / 1024 / 1024),
+          heapTotal: Math.round(memoryUsage.heapTotal / 1024 / 1024),
+          rss: Math.round(memoryUsage.rss / 1024 / 1024),
+        },
+        cpu: {
+          user: cpuUsage.user,
+          system: cpuUsage.system,
+        },
+        uptime: process.uptime(),
+      },
+      timestamp: new Date().toISOString(),
+    };
+
+    res.json({
+      success: true,
+      data: metricsData,
+    });
+  });
+
+  // Prometheus 格式指标
+  router.get('/metrics/prometheus', (_req: Request, res: Response) => {
+    const memoryUsage = process.memoryUsage();
+    const cpuUsage = process.cpuUsage();
+
+    const prometheusMetrics = `# HELP ai_coding_requests_total Total number of requests
+# TYPE ai_coding_requests_total counter
+ai_coding_requests_total 0
+
+# HELP ai_coding_memory_heap_used_bytes Heap memory used in bytes
+# TYPE ai_coding_memory_heap_used_bytes gauge
+ai_coding_memory_heap_used_bytes ${memoryUsage.heapUsed}
+
+# HELP ai_coding_memory_heap_total_bytes Total heap memory in bytes
+# TYPE ai_coding_memory_heap_total_bytes gauge
+ai_coding_memory_heap_total_bytes ${memoryUsage.heapTotal}
+
+# HELP ai_coding_memory_rss_bytes Resident set size in bytes
+# TYPE ai_coding_memory_rss_bytes gauge
+ai_coding_memory_rss_bytes ${memoryUsage.rss}
+
+# HELP ai_coding_cpu_user_seconds_total Total user CPU time
+# TYPE ai_coding_cpu_user_seconds_total counter
+ai_coding_cpu_user_seconds_total ${cpuUsage.user / 1000000}
+
+# HELP ai_coding_cpu_system_seconds_total Total system CPU time
+# TYPE ai_coding_cpu_system_seconds_total counter
+ai_coding_cpu_system_seconds_total ${cpuUsage.system / 1000000}
+
+# HELP ai_coding_uptime_seconds Service uptime in seconds
+# TYPE ai_coding_uptime_seconds gauge
+ai_coding_uptime_seconds ${Math.floor(process.uptime())}
+`;
+
+    res.set('Content-Type', 'text/plain');
+    res.send(prometheusMetrics);
+  });
+
   return router;
 }
