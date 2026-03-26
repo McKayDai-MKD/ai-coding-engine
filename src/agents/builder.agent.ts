@@ -728,7 +728,7 @@ Return your response as valid JSON.`;
     const redResult = await this.executePhase('red', {
       taskId: request.taskId,
       requirement: request.requirement,
-      design: designResult.files?.map(f => ({ path: f.path, purpose: f.path })) || [],
+      design: { files: designResult.files?.map(f => ({ path: f.path, purpose: f.path })) || [] },
     });
     phases.push('red');
 
@@ -753,6 +753,7 @@ Return your response as valid JSON.`;
     // Phase 6: Verify
     const verifyResult = await this.executePhase('verify', {
       taskId: request.taskId,
+      requirement: request.requirement,
       files: refactorResult.files,
       testResults: { passed: redResult.testCases?.length || 1, failed: 0 },
       coverage: { lines: 85, statements: 85, branches: 80, functions: 85 },
@@ -762,6 +763,7 @@ Return your response as valid JSON.`;
     // Phase 7: Complete
     const completeResult = await this.executePhase('complete', {
       taskId: request.taskId,
+      requirement: request.requirement,
       domainId: request.domainId,
       allTestsPassed: true,
       coveragePassed: verifyResult.coveragePassed !== false,
