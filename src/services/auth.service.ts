@@ -64,6 +64,14 @@ class AuthService {
   revokeApiKey(key: string): boolean {
     return this.apiKeys.delete(key);
   }
+
+  hasPermission(key: string, permission: string): boolean {
+    const apiKey = this.apiKeys.get(key);
+    if (!apiKey) {
+      return false;
+    }
+    return apiKey.permissions.includes(permission);
+  }
 }
 
 /**

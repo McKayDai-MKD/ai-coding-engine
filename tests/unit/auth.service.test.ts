@@ -58,4 +58,16 @@ describe('AuthService', () => {
       expect(result.valid).toBe(false);
     });
   });
+
+  describe('权限检查', () => {
+    it('应该检查权限', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const apiKey = auth.generateApiKey('user-1', ['read', 'write']);
+
+      expect(auth.hasPermission(apiKey, 'read')).toBe(true);
+      expect(auth.hasPermission(apiKey, 'delete')).toBe(false);
+    });
+  });
 });
