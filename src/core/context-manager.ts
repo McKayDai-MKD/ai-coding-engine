@@ -39,6 +39,10 @@ class ContextManager {
       this.context.set(key, value);
     }
   }
+
+  has(key: string): boolean {
+    return this.context.has(key);
+  }
 }
 
 /**

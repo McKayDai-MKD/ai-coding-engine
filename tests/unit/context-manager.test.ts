@@ -82,4 +82,16 @@ describe('ContextManager', () => {
       });
     });
   });
+
+  describe('检查键存在', () => {
+    it('应该检查键是否存在', () => {
+      const { createContextManager } = require('../../src/core/context-manager');
+      const cm = createContextManager();
+
+      cm.set('userId', 'user-123');
+
+      expect(cm.has('userId')).toBe(true);
+      expect(cm.has('taskId')).toBe(false);
+    });
+  });
 });
