@@ -32,5 +32,14 @@ describe('ProjectConfigService', () => {
 
       expect(result.packageManager).toBeDefined();
     });
+
+    it('应该检测测试运行器', async () => {
+      const { createProjectConfigService } = require('../../src/services/project-config.service');
+      const config = createProjectConfigService();
+
+      const result = await config.detect('/home/mckay/ai-coding');
+
+      expect(result.testRunner).toBeDefined();
+    });
   });
 });
