@@ -29,5 +29,22 @@ describe('KnowledgeService', () => {
       expect(result.success).toBe(true);
       expect(result.id).toBeDefined();
     });
+
+    it('应该存储后能检索到知识', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      await knowledge.store({
+        title: '测试知识',
+        type: 'pattern',
+        content: '这是测试内容',
+        tags: ['test'],
+      });
+
+      const result = await knowledge.search('测试');
+
+      expect(result.success).toBe(true);
+      expect(result.entries.length).toBeGreaterThan(0);
+    });
   });
 });
