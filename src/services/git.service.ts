@@ -47,6 +47,11 @@ class GitService {
       deleted: status.deleted,
     };
   }
+
+  async add(files: string | string[]): Promise<{ success: boolean }> {
+    await this.git.add(files);
+    return { success: true };
+  }
 }
 
 /**

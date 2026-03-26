@@ -37,4 +37,15 @@ describe('GitService', () => {
       expect(status.deleted).toBeDefined();
     });
   });
+
+  describe('暂存操作', () => {
+    it('应该添加文件到暂存区', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const result = await git.add('.');
+
+      expect(result.success).toBe(true);
+    });
+  });
 });
