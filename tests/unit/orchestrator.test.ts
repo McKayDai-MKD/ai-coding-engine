@@ -39,4 +39,33 @@ describe('Orchestrator', () => {
       expect(result.timestamp).toBeDefined();
     });
   });
+
+  describe('决策', () => {
+    it('应该根据状态决定下一步行动', async () => {
+      const { createOrchestrator } = require('../../src/core/orchestrator');
+      const orchestrator = createOrchestrator();
+
+      const decision = await orchestrator.decide({
+        hasPendingTasks: true,
+        currentTask: null,
+        systemHealth: 100,
+      });
+
+      expect(decision.action).toBeDefined();
+      expect(['start_task', 'continue_task', 'idle']).toContain(decision.action);
+    });
+
+    it('有当前任务时应该继续执行', async () => {
+      const { createOrchestrator } = require('../../src/core/orchestrator');
+      const orchestrator = createOrchestrator();
+
+      const decision = await orchestrator.decide({
+        hasPendingTasks: true,
+        currentTask: { id: 'task-1', name: '测试任务' },
+        systemHealth: 100,
+      });
+
+      expect(decision.action).toBe('continue_task');
+    });
+  });
 });

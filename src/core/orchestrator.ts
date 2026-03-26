@@ -25,6 +25,34 @@ class Orchestrator {
       timestamp: new Date(),
     };
   }
+
+  async decide(state: {
+    hasPendingTasks: boolean;
+    currentTask: any;
+    systemHealth: number;
+  }): Promise<{ action: string; reason: string }> {
+    // 有当前任务时继续执行
+    if (state.currentTask) {
+      return {
+        action: 'continue_task',
+        reason: '当前有正在执行的任务',
+      };
+    }
+
+    // 有待处理任务时启动新任务
+    if (state.hasPendingTasks) {
+      return {
+        action: 'start_task',
+        reason: '有待处理的任务',
+      };
+    }
+
+    // 否则空闲
+    return {
+      action: 'idle',
+      reason: '没有待处理的任务',
+    };
+  }
 }
 
 /**
