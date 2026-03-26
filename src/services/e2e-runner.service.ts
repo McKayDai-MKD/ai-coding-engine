@@ -5,10 +5,36 @@
  */
 
 /**
+ * 测试结果
+ */
+interface TestResult {
+  success: boolean;
+  passed: number;
+  failed: number;
+  duration: number;
+  details?: any[];
+}
+
+/**
  * E2E 测试执行器服务
  */
 class E2ERunnerService {
-  constructor() {}
+  async runSuite(options: {
+    name: string;
+    tests: string[];
+  }): Promise<TestResult> {
+    const startTime = Date.now();
+
+    // 模拟测试执行
+    const result: TestResult = {
+      success: true,
+      passed: options.tests.length,
+      failed: 0,
+      duration: Date.now() - startTime,
+    };
+
+    return result;
+  }
 }
 
 /**

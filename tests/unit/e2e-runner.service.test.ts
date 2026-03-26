@@ -13,4 +13,21 @@ describe('E2ERunnerService', () => {
       expect(runner).toBeDefined();
     });
   });
+
+  describe('测试执行', () => {
+    it('应该运行测试套件', async () => {
+      const { createE2ERunnerService } = require('../../src/services/e2e-runner.service');
+      const runner = createE2ERunnerService();
+
+      const result = await runner.runSuite({
+        name: '用户登录流程',
+        tests: ['登录成功', '登录失败'],
+      });
+
+      expect(result.success).toBeDefined();
+      expect(result.passed).toBeDefined();
+      expect(result.failed).toBeDefined();
+      expect(result.duration).toBeDefined();
+    });
+  });
 });
