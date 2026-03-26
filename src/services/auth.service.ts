@@ -48,6 +48,18 @@ class AuthService {
     });
     return key;
   }
+
+  validateApiKey(key: string): { valid: boolean; userId?: string; permissions?: string[] } {
+    const apiKey = this.apiKeys.get(key);
+    if (!apiKey) {
+      return { valid: false };
+    }
+    return {
+      valid: true,
+      userId: apiKey.userId,
+      permissions: apiKey.permissions,
+    };
+  }
 }
 
 /**

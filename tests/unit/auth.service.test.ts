@@ -25,5 +25,26 @@ describe('AuthService', () => {
       expect(typeof apiKey).toBe('string');
       expect(apiKey.length).toBeGreaterThan(20);
     });
+
+    it('应该验证 API Key', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const apiKey = auth.generateApiKey('user-1', ['read', 'write']);
+      const result = auth.validateApiKey(apiKey);
+
+      expect(result.valid).toBe(true);
+      expect(result.userId).toBe('user-1');
+      expect(result.permissions).toContain('read');
+    });
+
+    it('应该拒绝无效的 API Key', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const result = auth.validateApiKey('invalid-key');
+
+      expect(result.valid).toBe(false);
+    });
   });
 });
