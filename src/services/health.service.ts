@@ -53,6 +53,23 @@ class HealthService {
       securityIssues: metrics.securityIssues,
     };
   }
+
+  checkGates(
+    report: HealthReport,
+    gates: {
+      minCoverage: number;
+      maxComplexity: number;
+      maxLintErrors: number;
+      maxSecurityIssues: number;
+    }
+  ): boolean {
+    return (
+      report.coverage >= gates.minCoverage &&
+      report.complexity <= gates.maxComplexity &&
+      report.lintErrors <= gates.maxLintErrors &&
+      report.securityIssues <= gates.maxSecurityIssues
+    );
+  }
 }
 
 /**
