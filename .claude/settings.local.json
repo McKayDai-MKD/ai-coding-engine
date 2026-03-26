@@ -35,7 +35,8 @@
       "Bash(do curl:*)",
       "Bash(jq '[.data.tasks[] | select\\(.status == \"\"\"\"blocked\"\"\"\"\\)] | length')",
       "Bash(find /home/mckay/ai-coding/design -name *.md)",
-      "Bash(docker-compose ps:*)"
+      "Bash(docker-compose ps:*)",
+      "Bash(pkill -f \"docker compose build\")"
     ]
   }
 }

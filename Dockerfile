@@ -3,9 +3,12 @@ FROM node:20-alpine AS builder
 
 WORKDIR /app
 
+# 使用阿里云镜像源
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+
 # Install dependencies
 COPY package*.json ./
-RUN npm ci
+RUN npm config set registry https://registry.npmmirror.com && npm ci
 
 # Copy source code
 COPY . .
@@ -18,9 +21,12 @@ FROM node:20-alpine AS production
 
 WORKDIR /app
 
+# 使用阿里云镜像源
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+
 # Install production dependencies only
 COPY package*.json ./
-RUN npm ci --only=production
+RUN npm config set registry https://registry.npmmirror.com && npm ci --only=production
 
 # Copy built files
 COPY --from=builder /app/dist ./dist
