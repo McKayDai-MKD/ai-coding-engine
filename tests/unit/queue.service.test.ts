@@ -96,4 +96,21 @@ describe('QueueService', () => {
       expect(current.status).toBe('in_progress');
     });
   });
+
+  describe('待处理任务列表', () => {
+    it('应该返回所有待处理任务', async () => {
+      const { createQueueService } = require('../../src/services/queue.service');
+      const queue = createQueueService();
+
+      await queue.addTask({ name: '任务A', type: 'domain', priority: 1 });
+      await queue.addTask({ name: '任务B', type: 'domain', priority: 2 });
+      const result = await queue.addTask({ name: '任务C', type: 'domain', priority: 3 });
+      await queue.updateTaskStatus(result.taskId, 'completed');
+
+      const pending = queue.getPendingTasks();
+
+      expect(pending.length).toBe(2);
+      expect(pending[0].name).toBe('任务A'); // 按优先级排序
+    });
+  });
 });

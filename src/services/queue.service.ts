@@ -70,6 +70,12 @@ class QueueService {
   getCurrentTask(): Task | null {
     return this.tasks.find(t => t.status === 'in_progress') || null;
   }
+
+  getPendingTasks(): Task[] {
+    return this.tasks
+      .filter(t => t.status === 'pending')
+      .sort((a, b) => a.priority - b.priority);
+  }
 }
 
 /**
