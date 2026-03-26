@@ -6,6 +6,11 @@
 
 import { useState, useEffect } from 'react';
 
+interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+}
+
 interface UseApiResult<T> {
   data: T | null;
   loading: boolean;
@@ -26,8 +31,8 @@ export function useApi<T = unknown>(url: string): UseApiResult<T> {
           throw new Error(`HTTP ${response.status}: ${response.statusText}`);
         }
 
-        const json = await response.json();
-        setData(json);
+        const json: ApiResponse<T> = await response.json();
+        setData(json.data);
         setError(null);
       } catch (err) {
         setError(err instanceof Error ? err : new Error(String(err)));

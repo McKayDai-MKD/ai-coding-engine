@@ -15,7 +15,15 @@
       "Bash(/home/mckay/ai-coding/PROGRESS.md:*)",
       "Bash(git status:*)",
       "Bash(ls:*)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(pkill -9 -f \"tsx\")",
+      "Bash(pkill -9 -f \"node.*index\")",
+      "Bash(lsof -i:3000 -i:3001)",
+      "Bash(curl -s http://localhost:4000/api/tasks)",
+      "Bash(curl -s http://localhost:4000/api/agents)",
+      "Bash(curl -s http://localhost:4000/api/dashboard)",
+      "Bash(curl -s http://localhost:4000/api/health)",
+      "Bash(npm ls:*)"
     ]
   }
 }

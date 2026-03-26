@@ -118,7 +118,11 @@ class Application {
       console.log('[DB] Database connected');
     } catch (error) {
       console.error('[DB] Failed to connect to database:', error);
-      throw error;
+      // 在开发环境中，数据库连接失败不阻止服务器启动
+      if (this.config.env === 'production') {
+        throw error;
+      }
+      console.log('[DB] Continuing without database in development mode');
     }
   }
 
