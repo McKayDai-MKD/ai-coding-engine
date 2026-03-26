@@ -65,6 +65,11 @@ class GitService {
     await this.git.checkoutLocalBranch(branchName);
     return { success: true };
   }
+
+  async checkout(branchName: string): Promise<{ success: boolean }> {
+    await this.git.checkout(branchName);
+    return { success: true };
+  }
 }
 
 /**
