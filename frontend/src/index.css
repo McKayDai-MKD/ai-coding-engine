@@ -1,0 +1,274 @@
+/**
+ * 全局样式
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.app-header h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.app-nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.app-nav a {
+  color: white;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.app-nav a:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.app-main {
+  flex: 1;
+  padding: 2rem;
+}
+
+/* Dashboard styles */
+.dashboard {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard h1 {
+  margin-bottom: 1.5rem;
+}
+
+.status-card {
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.status-card h2 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.status-card .status {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #28a745;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: #f8f9fa;
+  padding: 1rem;
+  border-radius: 4px;
+}
+
+.stat-card h3 {
+  font-size: 0.875rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.stat-card .value {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Task and Agent list styles */
+.task-list,
+.agent-list {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.task-list h2,
+.agent-list h2 {
+  margin-bottom: 1rem;
+}
+
+.task-count,
+.agent-count {
+  font-size: 0.875rem;
+  color: #666;
+  margin-bottom: 1rem;
+}
+
+.tasks,
+.agents {
+  list-style: none;
+}
+
+.task-item,
+.agent-item {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid #eee;
+}
+
+.task-item:last-child,
+.agent-item:last-child {
+  border-bottom: none;
+}
+
+.task-name,
+.agent-name {
+  font-weight: 500;
+  flex: 1;
+}
+
+.task-status,
+.agent-status {
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  background: #e9ecef;
+}
+
+.task-priority,
+.agent-type {
+  font-size: 0.75rem;
+  color: #666;
+}
+
+/* Health status styles */
+.health-status {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.health-status h2 {
+  margin-bottom: 1rem;
+}
+
+.health-overview {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.health-overview .status {
+  font-weight: 600;
+  color: #28a745;
+}
+
+.health-checks h3 {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.check-item {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.check-name {
+  font-weight: 500;
+  min-width: 100px;
+}
+
+.check-status {
+  color: #28a745;
+}
+
+.check-latency {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+/* Log viewer styles */
+.log-viewer {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.log-viewer h2 {
+  margin-bottom: 1rem;
+}
+
+.connection-status {
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+  color: #28a745;
+}
+
+.log-list {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  border-radius: 4px;
+  padding: 1rem;
+  font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 0.875rem;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.log-entry {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.log-level {
+  min-width: 50px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.log-info .log-level {
+  color: #58a6ff;
+}
+
+.log-warn .log-level {
+  color: #d29922;
+}
+
+.log-error .log-level {
+  color: #f85149;
+}
+
+.log-debug .log-level {
+  color: #8b949e;
+}
