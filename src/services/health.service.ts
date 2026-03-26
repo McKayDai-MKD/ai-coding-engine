@@ -25,28 +25,29 @@ class HealthService {
     lintErrors: number;
     securityIssues: number;
   }): Promise<HealthReport> {
-    // 计算分数：覆盖率权重40%，复杂度权重20%，lint错误权重20%，安全问题权重20%
-    let score = 100;
+    // 计算各项分数
+    // 覆盖率分数（目标80%，权重40%）
+    const coverageScore = Math.min(100, (metrics.coverage / 80) * 100) * 0.4;
 
-    // 覆盖率影响（目标80%）
-    const coverageScore = Math.min(100, (metrics.coverage / 80) * 100);
-    score = score * 0.4 + coverageScore * 0.4;
+    // 复杂度分数（目标<15，权重20%）
+    const complexityScore = Math.max(0, 100 - (metrics.complexity / 15) * 50) * 0.2;
 
-    // 复杂度影响（目标<15）
-    const complexityScore = Math.max(0, 100 - (metrics.complexity / 15) * 50);
-    score = score * 0.2 + complexityScore * 0.2;
+    // 基础分（权重40%）
+    const baseScore = 100 * 0.4;
 
-    // Lint错误影响（每个错误扣2分）
-    score -= metrics.lintErrors * 2;
+    // Lint错误扣分（每个错误扣2分）
+    const lintPenalty = metrics.lintErrors * 2;
 
-    // 安全问题影响（每个问题扣10分）
-    score -= metrics.securityIssues * 10;
+    // 安全问题扣分（每个问题扣10分）
+    const securityPenalty = metrics.securityIssues * 10;
 
-    // 确保分数在0-100之间
-    score = Math.max(0, Math.min(100, score));
+    // 总分
+    const score = Math.max(0, Math.min(100, Math.round(
+      baseScore + coverageScore + complexityScore - lintPenalty - securityPenalty
+    )));
 
     return {
-      score: Math.round(score),
+      score,
       coverage: metrics.coverage,
       complexity: metrics.complexity,
       lintErrors: metrics.lintErrors,
@@ -119,6 +120,14 @@ class HealthService {
     }
 
     return failures;
+  }
+
+  getGrade(score: number): 'A' | 'B' | 'C' | 'D' | 'F' {
+    if (score >= 90) return 'A';
+    if (score >= 80) return 'B';
+    if (score >= 70) return 'C';
+    if (score >= 60) return 'D';
+    return 'F';
   }
 }
 
