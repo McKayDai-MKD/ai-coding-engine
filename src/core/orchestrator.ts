@@ -17,6 +17,14 @@ class Orchestrator {
   getService(name: string): any {
     return this.services.get(name);
   }
+
+  async tick(): Promise<{ action: string; timestamp: Date }> {
+    // 默认返回空闲状态
+    return {
+      action: 'idle',
+      timestamp: new Date(),
+    };
+  }
 }
 
 /**

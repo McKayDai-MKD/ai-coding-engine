@@ -26,4 +26,17 @@ describe('Orchestrator', () => {
       expect(service).toBe(mockService);
     });
   });
+
+  describe('调度执行', () => {
+    it('应该执行一次调度循环', async () => {
+      const { createOrchestrator } = require('../../src/core/orchestrator');
+      const orchestrator = createOrchestrator();
+
+      const result = await orchestrator.tick();
+
+      expect(result).toBeDefined();
+      expect(result.action).toBeDefined();
+      expect(result.timestamp).toBeDefined();
+    });
+  });
 });
