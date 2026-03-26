@@ -134,5 +134,20 @@ describe('DomainService', () => {
       expect(next).toBeDefined();
       expect(next.name).toBe('域A'); // 优先级最高
     });
+
+    it('应该返回域统计信息', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domainService = createDomainService();
+
+      await domainService.create({ name: '域A', description: '优先级1', priority: 1 });
+      const domainB = await domainService.create({ name: '域B', description: '优先级2', priority: 2 });
+      await domainService.updateStatus(domainB.domainId, 'completed');
+
+      const stats = domainService.getStats();
+
+      expect(stats.total).toBe(2);
+      expect(stats.pending).toBe(1);
+      expect(stats.completed).toBe(1);
+    });
   });
 });

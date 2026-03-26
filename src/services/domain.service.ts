@@ -113,6 +113,15 @@ class DomainService {
 
     return ready[0] || null;
   }
+
+  getStats(): { total: number; pending: number; inDev: number; completed: number } {
+    return {
+      total: this.domains.length,
+      pending: this.domains.filter(d => d.status === 'pending').length,
+      inDev: this.domains.filter(d => d.status === 'in_dev').length,
+      completed: this.domains.filter(d => d.status === 'completed').length,
+    };
+  }
 }
 
 /**
