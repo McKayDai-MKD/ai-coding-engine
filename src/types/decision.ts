@@ -2,7 +2,7 @@
  * Agent 决策引擎类型定义
  */
 
-import type { ID, Timestamp } from '../common';
+import type { ID, Timestamp } from './common';
 import type { AgentTypeString } from './agent';
 
 /**

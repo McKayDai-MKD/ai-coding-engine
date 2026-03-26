@@ -5,6 +5,7 @@
  */
 
 import { BaseAgent } from './base-agent';
+import type { AgentContext, AgentResult } from '../types';
 
 /**
  * 项目报告
@@ -49,6 +50,26 @@ interface AgentStats {
 class ReporterAgent extends BaseAgent {
   constructor() {
     super('reporter');
+  }
+
+  async execute(context: AgentContext): Promise<AgentResult> {
+    const projectId = context.input?.projectId as string;
+    if (!projectId) {
+      return this.createFailureResult('report', 'Missing project ID');
+    }
+
+    const report = await this.generateReport({
+      projectId,
+      includeHealth: true,
+      includeTasks: true,
+    });
+
+    return this.createSuccessResult('report', 'Report generated', {
+      metrics: {
+        healthScore: report.health?.score ?? 0,
+        taskTotal: report.tasks?.total ?? 0,
+      },
+    });
   }
 
   async generateReport(options: {

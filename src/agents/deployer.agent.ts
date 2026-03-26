@@ -5,6 +5,7 @@
  */
 
 import { BaseAgent } from './base-agent';
+import type { AgentContext, AgentResult } from '../types';
 
 /**
  * 部署配置
@@ -33,6 +34,19 @@ class DeployerAgent extends BaseAgent {
 
   constructor() {
     super('deployer');
+  }
+
+  async execute(context: AgentContext): Promise<AgentResult> {
+    const config = context.input?.config as DeployConfig;
+    if (!config) {
+      return this.createFailureResult('deploy', 'Missing deploy configuration');
+    }
+
+    const result = await this.deploy(config);
+    if (result.success) {
+      return this.createSuccessResult('deploy', `Deployed version ${result.version} to ${result.environment}`);
+    }
+    return this.createFailureResult('deploy', 'Deployment failed');
   }
 
   async deploy(config: DeployConfig): Promise<DeployResult> {

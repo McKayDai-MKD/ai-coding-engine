@@ -41,7 +41,7 @@ class GitService {
 
     return {
       isRepo: true,
-      branch: status.current,
+      branch: status.current || '',
       modified: status.modified,
       created: status.created,
       deleted: status.deleted,

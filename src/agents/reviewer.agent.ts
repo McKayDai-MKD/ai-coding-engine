@@ -5,6 +5,7 @@
  */
 
 import { BaseAgent } from './base-agent';
+import type { AgentContext, AgentResult } from '../types';
 
 /**
  * 审查结果
@@ -26,6 +27,23 @@ interface ReviewResult {
 class ReviewerAgent extends BaseAgent {
   constructor() {
     super('reviewer');
+  }
+
+  async execute(context: AgentContext): Promise<AgentResult> {
+    const code = context.input?.code as string;
+    if (!code) {
+      return this.createFailureResult('review', 'Missing code to review');
+    }
+
+    const result = await this.review({ code });
+    if (result.success) {
+      return this.createSuccessResult('review', 'Code review completed', {
+        metrics: { issues: result.issues.length },
+      });
+    }
+    return this.createFailureResult('review', 'Code review found issues', {
+      error: `${result.issues.length} issues found`,
+    });
   }
 
   async review(options: { code: string; language?: string }): Promise<ReviewResult> {

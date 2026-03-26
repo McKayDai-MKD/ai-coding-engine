@@ -5,6 +5,7 @@
  */
 
 import { BaseAgent } from './base-agent';
+import type { AgentContext, AgentResult } from '../types';
 
 /**
  * 计划步骤
@@ -32,6 +33,17 @@ interface TaskPlan {
 class PlannerAgent extends BaseAgent {
   constructor() {
     super('planner');
+  }
+
+  async execute(context: AgentContext): Promise<AgentResult> {
+    const plan = await this.createPlan({
+      goal: context.input?.goal as string || 'Complete task',
+      constraints: (context.input?.constraints as string[]) || [],
+    });
+
+    return this.createSuccessResult('plan', 'Task plan created', {
+      metrics: { steps: plan.steps.length, estimatedHours: plan.estimatedTime },
+    });
   }
 
   async createPlan(options: {

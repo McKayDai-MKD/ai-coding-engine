@@ -40,6 +40,9 @@ export interface AgentContext {
   // 元数据
   sessionId: ID;
   startedAt: Timestamp;
+
+  // 可选输入参数
+  input?: Record<string, unknown>;
 }
 
 /**

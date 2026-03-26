@@ -14,7 +14,8 @@
       "Bash(find tests:*)",
       "Bash(/home/mckay/ai-coding/PROGRESS.md:*)",
       "Bash(git status:*)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(grep:*)"
     ]
   }
 }

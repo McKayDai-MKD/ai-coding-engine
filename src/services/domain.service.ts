@@ -100,7 +100,7 @@ class DomainService {
     );
 
     // 检查依赖
-    const ready = [];
+    const ready: Domain[] = [];
     for (const domain of available) {
       const canStart = await this.canStart(domain.id);
       if (canStart) {

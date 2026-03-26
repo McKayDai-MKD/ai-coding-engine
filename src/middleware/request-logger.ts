@@ -18,11 +18,8 @@ export function requestLogger() {
     const requestId = (req.headers['x-request-id'] as string) || uuidv4();
     res.setHeader('X-Request-ID', requestId);
 
-    // 原始 end 方法
-    const originalEnd = res.end;
-
-    // 重写 end 方法以记录响应
-    res.end = function (this: Response, ...args: Parameters<typeof res.end>) {
+    // 监听 finish 事件以记录响应
+    res.on('finish', () => {
       const responseTime = Date.now() - startTime;
       const { method, originalUrl } = req;
       const { statusCode } = res;
@@ -31,9 +28,7 @@ export function requestLogger() {
       console.log(
         `[${new Date().toISOString()}] ${method} ${originalUrl} ${statusCode} ${responseTime}ms`
       );
-
-      return originalEnd.apply(this, args);
-    };
+    });
 
     next();
   };

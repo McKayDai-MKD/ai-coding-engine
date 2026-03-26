@@ -2,7 +2,7 @@
  * 文件操作服务类型定义
  */
 
-import type { ID, Timestamp } from '../common';
+import type { ID, Timestamp } from './common';
 
 /**
  * 文件信息

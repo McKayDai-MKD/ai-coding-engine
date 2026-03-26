@@ -2,7 +2,7 @@
  * LLM 服务类型定义
  */
 
-import type { ID, Timestamp } from '../common';
+import type { ID, Timestamp } from './common';
 
 /**
  * LLM 提供商

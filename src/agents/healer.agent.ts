@@ -193,7 +193,9 @@ export class HealerAgent {
           const result = await this.llmService.complete([
             { role: 'user', content: `Fix this TypeScript type error:\n${issue.message}\n\nCode:\n${context.code}` },
           ]);
-          return result.data?.content || context.code;
+          if (result.success && result.data) {
+            return result.data.content;
+          }
         }
         return context.code;
       },
@@ -319,7 +321,7 @@ Provide a JSON response with:
           { role: 'system', content: 'You are an expert at fixing code bugs. Provide the fixed code only.' },
           { role: 'user', content: `Fix this issue:\n${options.issue.message}\n\nCode:\n${options.context.code}` },
         ]);
-        patchedCode = result.data?.content || options.context.code;
+        patchedCode = (result.success && result.data) ? result.data.content : options.context.code;
       } else {
         patchedCode = options.context.code;
       }

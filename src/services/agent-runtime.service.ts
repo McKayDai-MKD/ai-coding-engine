@@ -15,6 +15,7 @@ import type {
   RuntimeStats,
 } from '../types/runtime';
 import type { AgentTypeString } from '../types/agent';
+import type { ID } from '../types/common';
 import type { LLMService } from './llm.service';
 import type { FileService } from './file.service';
 import { createLogger } from '../utils/logger';
