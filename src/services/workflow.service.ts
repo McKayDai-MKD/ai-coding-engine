@@ -5,6 +5,24 @@
  */
 
 /**
+ * 工作流步骤
+ */
+interface WorkflowStep {
+  agent: string;
+  action: string;
+  success: boolean;
+  duration: number;
+}
+
+/**
+ * 工作流结果
+ */
+interface WorkflowResult {
+  success: boolean;
+  steps: WorkflowStep[];
+}
+
+/**
  * 工作流服务
  */
 class WorkflowService {
@@ -14,7 +32,10 @@ class WorkflowService {
     this.agents = agents;
   }
 
-  async execute(options: { task: string }): Promise<{ success: boolean }> {
+  async execute(options: { task: string }): Promise<WorkflowResult> {
+    const steps: WorkflowStep[] = [];
+    let overallSuccess = true;
+
     // 调用 orchestrator 进行决策
     let decision: any = { type: 'continue', agent: 'builder' };
 
@@ -29,31 +50,56 @@ class WorkflowService {
 
     // 根据决策调用对应 agent
     if (decision.agent === 'builder' && this.agents.builder) {
-      await this.agents.builder.build({
+      const buildStart = Date.now();
+      const buildResult = await this.agents.builder.build({
         taskId: 'task-1',
         requirement: options.task,
         language: 'typescript',
         context: {},
       });
+      steps.push({
+        agent: 'builder',
+        action: 'build',
+        success: buildResult.success,
+        duration: Date.now() - buildStart,
+      });
 
       // 构建后验证
       if (this.agents.verifier) {
+        const verifyStart = Date.now();
         const verifyResult = await this.agents.verifier.verify({
           runTests: true,
           runLint: true,
         });
+        steps.push({
+          agent: 'verifier',
+          action: 'verify',
+          success: verifyResult.success,
+          duration: Date.now() - verifyStart,
+        });
 
         // 验证失败时调用 healer
         if (!verifyResult.success && this.agents.healer) {
-          await this.agents.healer.fix({
+          const healStart = Date.now();
+          const healResult = await this.agents.healer.fix({
             issue: verifyResult.issues?.[0] || { type: 'unknown', message: 'Verification failed' },
             context: { code: '' },
           });
+          steps.push({
+            agent: 'healer',
+            action: 'fix',
+            success: healResult.success,
+            duration: Date.now() - healStart,
+          });
+        }
+
+        if (!verifyResult.success) {
+          overallSuccess = false;
         }
       }
     }
 
-    return { success: true };
+    return { success: overallSuccess, steps };
   }
 }
 

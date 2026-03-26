@@ -200,5 +200,41 @@ describe('WorkflowService', () => {
 
       expect(mockHealer.fix).toHaveBeenCalled();
     });
+
+    it('应该返回完整执行结果', async () => {
+      const { createWorkflowService } = require('../../src/services/workflow.service');
+
+      const mockOrchestrator = {
+        makeDecision: jest.fn().mockResolvedValue({
+          type: 'route_task',
+          agent: 'builder',
+        }),
+      };
+      const mockBuilder = {
+        build: jest.fn().mockResolvedValue({
+          success: true,
+          files: [{ path: '/src/test.ts', content: 'code' }],
+        }),
+      };
+      const mockVerifier = {
+        verify: jest.fn().mockResolvedValue({ success: true, issues: [] }),
+      };
+      const mockHealer = {
+        fix: jest.fn(),
+      };
+
+      const workflow = createWorkflowService({
+        orchestrator: mockOrchestrator,
+        builder: mockBuilder,
+        verifier: mockVerifier,
+        healer: mockHealer,
+      });
+
+      const result = await workflow.execute({ task: '创建功能' });
+
+      expect(result.success).toBe(true);
+      expect(result.steps).toBeDefined();
+      expect(result.steps.length).toBeGreaterThan(0);
+    });
   });
 });
