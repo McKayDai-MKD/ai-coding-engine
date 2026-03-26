@@ -38,10 +38,18 @@ class WorkflowService {
 
       // 构建后验证
       if (this.agents.verifier) {
-        await this.agents.verifier.verify({
+        const verifyResult = await this.agents.verifier.verify({
           runTests: true,
           runLint: true,
         });
+
+        // 验证失败时调用 healer
+        if (!verifyResult.success && this.agents.healer) {
+          await this.agents.healer.fix({
+            issue: verifyResult.issues?.[0] || { type: 'unknown', message: 'Verification failed' },
+            context: { code: '' },
+          });
+        }
       }
     }
 
