@@ -60,6 +60,11 @@ class GitService {
       commitHash: result.commit,
     };
   }
+
+  async createBranch(branchName: string): Promise<{ success: boolean }> {
+    await this.git.checkoutLocalBranch(branchName);
+    return { success: true };
+  }
 }
 
 /**
