@@ -1,0 +1,23 @@
+/**
+ * ContextManager - 上下文管理器
+ *
+ * 管理系统和 Agent 的上下文数据
+ */
+
+/**
+ * ContextManager 上下文管理器
+ */
+class ContextManager {
+  private context: Map<string, any> = new Map();
+
+  get(key: string): any {
+    return this.context.get(key);
+  }
+}
+
+/**
+ * 创建 ContextManager 实例
+ */
+export function createContextManager(): ContextManager {
+  return new ContextManager();
+}
