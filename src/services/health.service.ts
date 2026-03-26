@@ -129,6 +129,28 @@ class HealthService {
     if (score >= 60) return 'D';
     return 'F';
   }
+
+  getSuggestions(report: HealthReport): string[] {
+    const suggestions: string[] = [];
+
+    if (report.coverage < 80) {
+      suggestions.push(`覆盖率 ${report.coverage}% 低于目标 80%，建议增加测试用例`);
+    }
+
+    if (report.complexity > 15) {
+      suggestions.push(`复杂度 ${report.complexity} 超过阈值 15，建议重构代码`);
+    }
+
+    if (report.lintErrors > 0) {
+      suggestions.push(`存在 ${report.lintErrors} 个 Lint 错误，建议修复`);
+    }
+
+    if (report.securityIssues > 0) {
+      suggestions.push(`存在 ${report.securityIssues} 个安全问题，建议立即处理`);
+    }
+
+    return suggestions;
+  }
 }
 
 /**

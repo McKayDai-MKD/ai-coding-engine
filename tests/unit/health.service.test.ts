@@ -134,4 +134,24 @@ describe('HealthService', () => {
       expect(health.getGrade(reportLow.score)).toBe('F');
     });
   });
+
+  describe('改进建议', () => {
+    it('应该返回改进建议', async () => {
+      const { createHealthService } = require('../../src/services/health.service');
+      const health = createHealthService();
+
+      const report = await health.calculate({
+        coverage: 60,
+        complexity: 20,
+        lintErrors: 5,
+        securityIssues: 1,
+      });
+
+      const suggestions = health.getSuggestions(report);
+
+      expect(suggestions.length).toBeGreaterThan(0);
+      expect(suggestions.some(s => s.includes('覆盖率'))).toBe(true);
+      expect(suggestions.some(s => s.includes('复杂度'))).toBe(true);
+    });
+  });
 });
