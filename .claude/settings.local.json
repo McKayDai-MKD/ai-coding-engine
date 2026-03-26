@@ -11,7 +11,8 @@
       "Bash(ls -la *.md)",
       "Bash(git checkout:*)",
       "Bash(find src:*)",
-      "Bash(find tests:*)"
+      "Bash(find tests:*)",
+      "Bash(/home/mckay/ai-coding/PROGRESS.md:*)"
     ]
   }
 }
