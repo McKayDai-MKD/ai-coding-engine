@@ -77,6 +77,17 @@ describe('GitService', () => {
 
       expect(result.success).toBe(true);
     });
+
+    it('应该获取所有分支列表', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const result = await git.getBranches();
+
+      expect(result.success).toBe(true);
+      expect(result.branches).toBeDefined();
+      expect(Array.isArray(result.branches)).toBe(true);
+    });
   });
 
   describe('远程操作', () => {
