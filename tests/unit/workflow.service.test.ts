@@ -73,5 +73,36 @@ describe('WorkflowService', () => {
 
       expect(result.success).toBe(true);
     });
+
+    it('应该调用 orchestrator 进行决策', async () => {
+      const { createWorkflowService } = require('../../src/services/workflow.service');
+
+      const mockOrchestrator = {
+        makeDecision: jest.fn().mockResolvedValue({
+          type: 'route_task',
+          agent: 'builder',
+        }),
+      };
+      const mockBuilder = {
+        build: jest.fn().mockResolvedValue({ success: true, files: [] }),
+      };
+      const mockVerifier = {
+        verify: jest.fn().mockResolvedValue({ success: true }),
+      };
+      const mockHealer = {
+        fix: jest.fn(),
+      };
+
+      const workflow = createWorkflowService({
+        orchestrator: mockOrchestrator,
+        builder: mockBuilder,
+        verifier: mockVerifier,
+        healer: mockHealer,
+      });
+
+      await workflow.execute({ task: '测试任务' });
+
+      expect(mockOrchestrator.makeDecision).toHaveBeenCalled();
+    });
   });
 });
