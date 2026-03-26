@@ -62,6 +62,38 @@ export function createApiRouter(): express.Router {
     });
   });
 
+  // Dashboard 数据
+  router.get('/dashboard', (_req: Request, res: Response) => {
+    const agents = Array.from(agentStore.values());
+    const tasks = Array.from(taskStore.values());
+
+    const memoryUsage = process.memoryUsage();
+
+    const dashboardData = {
+      status: 'healthy',
+      agents: {
+        active: agents.filter(a => a.status === 'running').length,
+        total: agents.length,
+      },
+      tasks: {
+        pending: tasks.filter(t => t.status === 'pending').length,
+        running: tasks.filter(t => t.status === 'running').length,
+        completed: tasks.filter(t => t.status === 'completed').length,
+      },
+      memory: {
+        used: Math.round(memoryUsage.heapUsed / 1024 / 1024) + 'MB',
+        total: Math.round(memoryUsage.heapTotal / 1024 / 1024) + 'MB',
+      },
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    };
+
+    res.json({
+      success: true,
+      data: dashboardData,
+    });
+  });
+
   // 项目状态
   router.get('/project/status', async (_req: Request, res: Response, next: NextFunction) => {
     try {
