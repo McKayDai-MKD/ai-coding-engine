@@ -13,4 +13,20 @@ describe('DomainService', () => {
       expect(domain).toBeDefined();
     });
   });
+
+  describe('域创建', () => {
+    it('应该创建新域', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domain = createDomainService();
+
+      const result = await domain.create({
+        name: '用户认证域',
+        description: '处理用户登录、注册、登出',
+        priority: 1,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.domainId).toBeDefined();
+    });
+  });
 });

@@ -4,11 +4,49 @@
  * 支持域管理、状态流转、依赖追踪
  */
 
+import { v4 as uuidv4 } from 'uuid';
+
+/**
+ * 域状态
+ */
+type DomainStatus = 'pending' | 'in_dev' | 'dev_complete' | 'verifying' | 'completed' | 'blocked';
+
+/**
+ * 域
+ */
+interface Domain {
+  id: string;
+  name: string;
+  description: string;
+  priority: number;
+  status: DomainStatus;
+  dependencies: string[];
+}
+
 /**
  * 域服务
  */
 class DomainService {
-  constructor() {}
+  private domains: Domain[] = [];
+
+  async create(options: {
+    name: string;
+    description: string;
+    priority: number;
+  }): Promise<{ success: boolean; domainId: string }> {
+    const domain: Domain = {
+      id: `domain-${uuidv4().substring(0, 8)}`,
+      name: options.name,
+      description: options.description,
+      priority: options.priority,
+      status: 'pending',
+      dependencies: [],
+    };
+
+    this.domains.push(domain);
+
+    return { success: true, domainId: domain.id };
+  }
 }
 
 /**
