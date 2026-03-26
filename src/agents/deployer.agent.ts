@@ -29,16 +29,59 @@ interface DeployResult {
  * DeployerAgent 部署 Agent
  */
 class DeployerAgent extends BaseAgent {
+  private deployments: Map<string, DeployResult[]> = new Map();
+
   constructor() {
     super('deployer');
   }
 
   async deploy(config: DeployConfig): Promise<DeployResult> {
-    return {
+    const result: DeployResult = {
       success: true,
       environment: config.environment,
       version: config.version,
       deployedAt: new Date(),
+    };
+
+    // 记录部署历史
+    if (!this.deployments.has(config.environment)) {
+      this.deployments.set(config.environment, []);
+    }
+    this.deployments.get(config.environment)!.push(result);
+
+    return result;
+  }
+
+  async validateEnvironment(environment: string): Promise<{ valid: boolean; errors?: string[] }> {
+    const validEnvironments = ['development', 'staging', 'production'];
+    const valid = validEnvironments.includes(environment);
+    return {
+      valid,
+      errors: valid ? undefined : [`无效的环境: ${environment}`],
+    };
+  }
+
+  async rollback(options: { environment: string; version: string }): Promise<DeployResult> {
+    return {
+      success: true,
+      environment: options.environment,
+      version: options.version,
+      deployedAt: new Date(),
+    };
+  }
+
+  async getHistory(environment: string): Promise<DeployResult[]> {
+    return this.deployments.get(environment) || [];
+  }
+
+  async getStatus(environment: string): Promise<{ environment: string; status: string; version?: string }> {
+    const history = this.deployments.get(environment);
+    const lastDeploy = history?.[history.length - 1];
+
+    return {
+      environment,
+      status: lastDeploy ? 'deployed' : 'not_deployed',
+      version: lastDeploy?.version,
     };
   }
 }
