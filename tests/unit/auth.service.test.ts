@@ -46,5 +46,16 @@ describe('AuthService', () => {
 
       expect(result.valid).toBe(false);
     });
+
+    it('应该撤销 API Key', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const apiKey = auth.generateApiKey('user-1', ['read']);
+      auth.revokeApiKey(apiKey);
+
+      const result = auth.validateApiKey(apiKey);
+      expect(result.valid).toBe(false);
+    });
   });
 });

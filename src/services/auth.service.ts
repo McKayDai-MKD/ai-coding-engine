@@ -60,6 +60,10 @@ class AuthService {
       permissions: apiKey.permissions,
     };
   }
+
+  revokeApiKey(key: string): boolean {
+    return this.apiKeys.delete(key);
+  }
 }
 
 /**
