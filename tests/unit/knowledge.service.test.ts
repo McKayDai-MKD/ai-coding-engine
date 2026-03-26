@@ -141,4 +141,31 @@ describe('KnowledgeService', () => {
       expect(result.id).toBeDefined();
     });
   });
+
+  describe('统计信息', () => {
+    it('应该返回知识库统计', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      await knowledge.store({
+        title: '知识1',
+        type: 'pattern',
+        content: '内容1',
+        tags: ['typescript'],
+      });
+
+      await knowledge.store({
+        title: '知识2',
+        type: 'tip',
+        content: '内容2',
+        tags: ['react'],
+      });
+
+      const stats = knowledge.getStats();
+
+      expect(stats.total).toBe(2);
+      expect(stats.byType.pattern).toBe(1);
+      expect(stats.byType.tip).toBe(1);
+    });
+  });
 });

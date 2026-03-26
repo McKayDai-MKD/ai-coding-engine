@@ -91,6 +91,19 @@ class KnowledgeService {
 
     return { success: true, id };
   }
+
+  getStats(): { total: number; byType: Record<string, number> } {
+    const byType: Record<string, number> = {};
+
+    for (const entry of this.entries) {
+      byType[entry.type] = (byType[entry.type] || 0) + 1;
+    }
+
+    return {
+      total: this.entries.length,
+      byType,
+    };
+  }
 }
 
 /**
