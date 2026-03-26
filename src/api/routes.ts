@@ -2,6 +2,25 @@ import express, { Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 
 /**
+ * 任务类型
+ */
+interface Task {
+  id: string;
+  name: string;
+  description: string;
+  status: string;
+  priority: string;
+  requirements?: unknown;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * 内存任务存储（开发阶段）
+ */
+const taskStore: Map<string, Task> = new Map();
+
+/**
  * 创建路由器
  */
 export function createApiRouter(): express.Router {
@@ -45,14 +64,14 @@ export function createApiRouter(): express.Router {
     try {
       const { limit = 20, offset = 0 } = req.query;
 
-      // TODO: 从数据库获取任务列表
-      const tasks: unknown[] = [];
+      const allTasks = Array.from(taskStore.values());
+      const tasks = allTasks.slice(Number(offset), Number(offset) + Number(limit));
 
       res.json({
         success: true,
         data: {
           tasks,
-          total: tasks.length,
+          total: allTasks.length,
           limit: Number(limit),
           offset: Number(offset),
         },
@@ -77,7 +96,7 @@ export function createApiRouter(): express.Router {
         });
       }
 
-      const task = {
+      const task: Task = {
         id: `TASK-${uuidv4().substring(0, 8).toUpperCase()}`,
         name,
         description: description || '',
@@ -88,7 +107,7 @@ export function createApiRouter(): express.Router {
         updatedAt: new Date().toISOString(),
       };
 
-      // TODO: 保存到数据库
+      taskStore.set(task.id, task);
 
       res.status(201).json({
         success: true,
@@ -104,8 +123,7 @@ export function createApiRouter(): express.Router {
     try {
       const { id } = req.params;
 
-      // TODO: 从数据库获取任务
-      const task = null;
+      const task = taskStore.get(id);
 
       if (!task) {
         return res.status(404).json({
@@ -132,11 +150,62 @@ export function createApiRouter(): express.Router {
       const { id } = req.params;
       const updates = req.body;
 
-      // TODO: 更新数据库中的任务
+      const task = taskStore.get(id);
+      if (!task) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Task not found',
+          },
+        });
+      }
+
+      const updatedTask = {
+        ...task,
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      };
+
+      taskStore.set(id, updatedTask);
 
       res.json({
         success: true,
-        data: { id, ...updates },
+        data: updatedTask,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 更新任务状态
+  router.patch('/tasks/:id/status', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+
+      const task = taskStore.get(id);
+      if (!task) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Task not found',
+          },
+        });
+      }
+
+      const updatedTask = {
+        ...task,
+        status,
+        updatedAt: new Date().toISOString(),
+      };
+
+      taskStore.set(id, updatedTask);
+
+      res.json({
+        success: true,
+        data: updatedTask,
       });
     } catch (error) {
       next(error);
@@ -148,7 +217,17 @@ export function createApiRouter(): express.Router {
     try {
       const { id } = req.params;
 
-      // TODO: 从数据库删除任务
+      const deleted = taskStore.delete(id);
+
+      if (!deleted) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Task not found',
+          },
+        });
+      }
 
       res.json({
         success: true,
