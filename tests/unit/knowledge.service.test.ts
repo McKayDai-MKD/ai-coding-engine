@@ -123,4 +123,22 @@ describe('KnowledgeService', () => {
       expect(deleted.success).toBe(false);
     });
   });
+
+  describe('知识学习', () => {
+    it('应该能从执行结果中学习', async () => {
+      const { createKnowledgeService } = require('../../src/services/knowledge.service');
+      const knowledge = createKnowledgeService();
+
+      const result = await knowledge.learn({
+        type: 'pattern',
+        context: '处理空值检查',
+        solution: '使用可选链操作符 ?.',
+        success: true,
+        tags: ['typescript', 'null-safety'],
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.id).toBeDefined();
+    });
+  });
 });
