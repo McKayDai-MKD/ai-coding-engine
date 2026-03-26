@@ -13,15 +13,25 @@ import path from 'path';
 class ProjectConfigService {
   constructor() {}
 
-  async detect(projectPath: string): Promise<{ language: string }> {
+  async detect(projectPath: string): Promise<{ language: string; packageManager: string }> {
+    // 检测包管理器
+    let packageManager = 'npm';
+    if (fs.existsSync(path.join(projectPath, 'yarn.lock'))) {
+      packageManager = 'yarn';
+    } else if (fs.existsSync(path.join(projectPath, 'pnpm-lock.yaml'))) {
+      packageManager = 'pnpm';
+    } else if (fs.existsSync(path.join(projectPath, 'package-lock.json'))) {
+      packageManager = 'npm';
+    }
+
     // 检测 TypeScript
     const tsconfigPath = path.join(projectPath, 'tsconfig.json');
     if (fs.existsSync(tsconfigPath)) {
-      return { language: 'typescript' };
+      return { language: 'typescript', packageManager };
     }
 
     // 默认返回 javascript
-    return { language: 'javascript' };
+    return { language: 'javascript', packageManager };
   }
 }
 
