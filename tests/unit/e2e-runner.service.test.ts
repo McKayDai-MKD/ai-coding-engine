@@ -30,4 +30,16 @@ describe('E2ERunnerService', () => {
       expect(result.duration).toBeDefined();
     });
   });
+
+  describe('运行状态', () => {
+    it('应该获取当前运行状态', async () => {
+      const { createE2ERunnerService } = require('../../src/services/e2e-runner.service');
+      const runner = createE2ERunnerService();
+
+      const status = runner.getStatus();
+
+      expect(status.isRunning).toBeDefined();
+      expect(status.currentSuite).toBeDefined();
+    });
+  });
 });
