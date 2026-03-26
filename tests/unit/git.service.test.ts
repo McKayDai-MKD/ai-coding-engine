@@ -78,4 +78,18 @@ describe('GitService', () => {
       expect(result.success).toBe(true);
     });
   });
+
+  describe('远程操作', () => {
+    it('应该推送到远程仓库', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      // 先切换到 main 确保在正确分支
+      await git.checkout('main');
+
+      const result = await git.push();
+
+      expect(result.success).toBe(true);
+    });
+  });
 });
