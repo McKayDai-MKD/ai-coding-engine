@@ -13,21 +13,34 @@
 ## 测试统计
 
 ### 后端
-- **总测试数**: 583
-- **通过**: 579
+- **总测试数**: 802
+- **通过**: 798
 - **跳过**: 4
-- **测试套件**: 67
+- **测试套件**: 82
 
 ### 前端
-- **总测试数**: 57
-- **通过**: 57
-- **测试套件**: 14
+- **总测试数**: 163
+- **通过**: 163
+- **测试套件**: 23
 
 ### 总计
-- **总测试数**: 640
-- **测试套件**: 81
+- **总测试数**: 965
+- **测试套件**: 105
 
 ## 最近修复 (2026-03-26)
+
+### 新增功能
+- ✅ 新增 `/api/domains` API 端点，返回 Domain 视图数据
+- ✅ 新增 `/api/knowledge` API 端点，返回知识库数据
+- ✅ 新增前端组件：`HealthReport`, `DomainList`, `KnowledgeList`
+- ✅ HumanActionModal 支持显示选项的优缺点 (pros/cons)
+- ✅ DomainList 和 KnowledgeList 使用中文标签显示
+
+### 部署优化
+- ✅ 改用 volume 挂载方式部署，避免全量镜像打包
+- ✅ Backend: 使用 `node:20-alpine` + 代码挂载
+- ✅ Frontend: 使用 `nginx:alpine` + dist 目录挂载
+- ✅ 添加阿里云镜像源加速 Docker 构建
 
 ### TypeScript 编译错误修复
 - ✅ 为 `PlannerAgent`, `DeployerAgent`, `ReporterAgent`, `ReviewerAgent` 添加 `execute` 方法
@@ -109,15 +122,26 @@
 | Dashboard API | 数据聚合 | ✅ |
 | Sessions API | 会话管理 | ✅ |
 | Metrics API | Prometheus 格式 | ✅ |
+| Human Actions API | 人类介入管理 | ✅ |
+| Domains API | Domain 视图 | ✅ |
+| Knowledge API | 知识库 | ✅ |
+| Health Report API | 健康报告 | ✅ |
 
 ### 前端模块
 | 组件 | 文件 | 状态 |
 |------|------|------|
 | Dashboard | `frontend/src/components/Dashboard.tsx` | ✅ |
 | TaskList | `frontend/src/components/TaskList.tsx` | ✅ |
+| TaskDetail | `frontend/src/components/TaskDetail.tsx` | ✅ |
 | AgentList | `frontend/src/components/AgentList.tsx` | ✅ |
+| AgentDetail | `frontend/src/components/AgentDetail.tsx` | ✅ |
 | HealthStatus | `frontend/src/components/HealthStatus.tsx` | ✅ |
+| HealthReport | `frontend/src/components/HealthReport.tsx` | ✅ |
+| DomainList | `frontend/src/components/DomainList.tsx` | ✅ |
+| KnowledgeList | `frontend/src/components/KnowledgeList.tsx` | ✅ |
 | LogViewer | `frontend/src/components/LogViewer.tsx` | ✅ |
+| HumanActionBanner | `frontend/src/components/HumanActionBanner.tsx` | ✅ |
+| HumanActionModal | `frontend/src/components/HumanActionModal.tsx` | ✅ |
 | Loading | `frontend/src/components/Loading.tsx` | ✅ |
 | Error | `frontend/src/components/Error.tsx` | ✅ |
 | Settings | `frontend/src/components/Settings.tsx` | ✅ |
@@ -130,6 +154,7 @@
 | useWebSocket | `frontend/src/hooks/useWebSocket.ts` | ✅ |
 | useLocalStorage | `frontend/src/hooks/useLocalStorage.ts` | ✅ |
 | useDebounce | `frontend/src/hooks/useDebounce.ts` | ✅ |
+| useHumanAction | `frontend/src/hooks/useHumanAction.ts` | ✅ |
 
 ### 中间件模块
 | 中间件 | 文件 | 状态 |
@@ -184,14 +209,10 @@
 ## 最近提交
 
 ```
-05457e0 feat: add Schedule Service
-d447429 feat: add Feature Flag Service
-aa6fedd feat: add Audit Log Service
-c61a291 feat: add Notification Service
-446879a feat: add middleware index exports
-b112642 feat: add Request Logger middleware
-25a6c0a feat: add Error Handler middleware
-4cde9b9 feat: add Input Validation middleware
+4924394 fix: Use 127.0.0.1 for health check to avoid IPv6 resolution
+6096f3d chore: Use volume mount for faster deployment
+6d7450c chore: Use China mirrors for Docker builds
+211f3f5 feat(ui): Add pros/cons display for HumanActionModal and use Chinese labels
 ```
 
 ## 项目状态
