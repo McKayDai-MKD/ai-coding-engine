@@ -95,6 +95,10 @@ class E2ERunnerService {
       totalFailed: this.history.reduce((sum, h) => sum + h.failed, 0),
     };
   }
+
+  clearHistory(): void {
+    this.history = [];
+  }
 }
 
 /**

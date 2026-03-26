@@ -93,4 +93,21 @@ describe('E2ERunnerService', () => {
       expect(stats.totalPassed).toBe(5);
     });
   });
+
+  describe('历史清理', () => {
+    it('应该清理历史记录', async () => {
+      const { createE2ERunnerService } = require('../../src/services/e2e-runner.service');
+      const runner = createE2ERunnerService();
+
+      await runner.runSuite({
+        name: '测试套件A',
+        tests: ['测试1'],
+      });
+
+      runner.clearHistory();
+
+      const history = runner.getHistory();
+      expect(history.length).toBe(0);
+    });
+  });
 });
