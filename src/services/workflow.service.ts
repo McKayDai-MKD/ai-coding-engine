@@ -16,12 +16,24 @@ class WorkflowService {
 
   async execute(options: { task: string }): Promise<{ success: boolean }> {
     // 调用 orchestrator 进行决策
+    let decision: any = { type: 'continue', agent: 'builder' };
+
     if (this.agents.orchestrator) {
-      await this.agents.orchestrator.makeDecision({
+      decision = await this.agents.orchestrator.makeDecision({
         task: { taskId: 'task-1', taskType: 'feature', description: options.task, priority: 1, complexity: 'medium', dependencies: [], requiredSkills: [] },
         agents: [],
         systemHealth: { overallScore: 1, activeAgents: 4, pendingTasks: 0, errorRate: 0 },
         history: [],
+      });
+    }
+
+    // 根据决策调用对应 agent
+    if (decision.agent === 'builder' && this.agents.builder) {
+      await this.agents.builder.build({
+        taskId: 'task-1',
+        requirement: options.task,
+        language: 'typescript',
+        context: {},
       });
     }
 
