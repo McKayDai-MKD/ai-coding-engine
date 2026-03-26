@@ -64,6 +64,20 @@ class SessionManager {
       session => session.taskId === taskId
     );
   }
+
+  async getStats(): Promise<{ total: number; byStatus: Record<string, number> }> {
+    const sessions = Array.from(this.sessions.values());
+    const byStatus: Record<string, number> = {};
+
+    for (const session of sessions) {
+      byStatus[session.status] = (byStatus[session.status] || 0) + 1;
+    }
+
+    return {
+      total: sessions.length,
+      byStatus,
+    };
+  }
 }
 
 /**

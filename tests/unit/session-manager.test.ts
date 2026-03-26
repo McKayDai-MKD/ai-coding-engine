@@ -127,4 +127,29 @@ describe('SessionManager', () => {
       expect(sessions).toHaveLength(2);
     });
   });
+
+  describe('会话统计', () => {
+    it('应该获取会话统计信息', async () => {
+      const { createSessionManager } = require('../../src/core/session-manager');
+      const manager = createSessionManager();
+
+      await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-1',
+      });
+
+      const session2 = await manager.createSession({
+        agentType: 'verifier',
+        taskId: 'task-2',
+      });
+
+      await manager.updateStatus(session2.id, 'running');
+
+      const stats = await manager.getStats();
+
+      expect(stats.total).toBe(2);
+      expect(stats.byStatus.created).toBe(1);
+      expect(stats.byStatus.running).toBe(1);
+    });
+  });
 });
