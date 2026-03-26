@@ -24,5 +24,17 @@ describe('GitService', () => {
       expect(status).toBeDefined();
       expect(status.isRepo).toBe(true);
     });
+
+    it('应该返回分支和文件状态', async () => {
+      const { createGitService } = require('../../src/services/git.service');
+      const git = createGitService({ repoPath: process.cwd() });
+
+      const status = await git.status();
+
+      expect(status.branch).toBeDefined();
+      expect(status.modified).toBeDefined();
+      expect(status.created).toBeDefined();
+      expect(status.deleted).toBeDefined();
+    });
   });
 });

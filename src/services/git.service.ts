@@ -18,9 +18,34 @@ class GitService {
     this.git = simpleGit(this.repoPath);
   }
 
-  async status(): Promise<{ isRepo: boolean }> {
+  async status(): Promise<{
+    isRepo: boolean;
+    branch: string;
+    modified: string[];
+    created: string[];
+    deleted: string[];
+  }> {
     const isRepo = await this.git.checkIsRepo();
-    return { isRepo };
+
+    if (!isRepo) {
+      return {
+        isRepo: false,
+        branch: '',
+        modified: [],
+        created: [],
+        deleted: [],
+      };
+    }
+
+    const status = await this.git.status();
+
+    return {
+      isRepo: true,
+      branch: status.current,
+      modified: status.modified,
+      created: status.created,
+      deleted: status.deleted,
+    };
   }
 }
 
