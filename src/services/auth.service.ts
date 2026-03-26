@@ -37,6 +37,17 @@ class AuthService {
   constructor() {
     this.secret = process.env.JWT_SECRET || 'default-secret-change-in-production';
   }
+
+  generateApiKey(userId: string, permissions: string[] = []): string {
+    const key = `sk-${uuidv4().replace(/-/g, '')}`;
+    this.apiKeys.set(key, {
+      key,
+      userId,
+      permissions,
+      createdAt: new Date(),
+    });
+    return key;
+  }
 }
 
 /**

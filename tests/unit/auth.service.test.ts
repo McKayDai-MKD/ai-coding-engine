@@ -13,4 +13,17 @@ describe('AuthService', () => {
       expect(auth).toBeDefined();
     });
   });
+
+  describe('API Key 管理', () => {
+    it('应该生成 API Key', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const apiKey = auth.generateApiKey('user-1', ['read', 'write']);
+
+      expect(apiKey).toBeDefined();
+      expect(typeof apiKey).toBe('string');
+      expect(apiKey.length).toBeGreaterThan(20);
+    });
+  });
 });
