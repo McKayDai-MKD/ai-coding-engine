@@ -16,9 +16,33 @@ interface Task {
 }
 
 /**
+ * Agent 类型
+ */
+interface Agent {
+  type: string;
+  status: string;
+  lastActivity: string;
+  logs: string[];
+}
+
+/**
  * 内存任务存储（开发阶段）
  */
 const taskStore: Map<string, Task> = new Map();
+
+/**
+ * 内存 Agent 存储（开发阶段）
+ */
+const agentStore: Map<string, Agent> = new Map([
+  ['orchestrator', { type: 'orchestrator', status: 'running', lastActivity: new Date().toISOString(), logs: [] }],
+  ['builder', { type: 'builder', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
+  ['verifier', { type: 'verifier', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
+  ['healer', { type: 'healer', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
+  ['planner', { type: 'planner', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
+  ['reviewer', { type: 'reviewer', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
+  ['deployer', { type: 'deployer', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
+  ['reporter', { type: 'reporter', status: 'idle', lastActivity: new Date().toISOString(), logs: [] }],
+]);
 
 /**
  * 创建路由器
@@ -232,6 +256,137 @@ export function createApiRouter(): express.Router {
       res.json({
         success: true,
         data: { id },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Agent 列表
+  router.get('/agents', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const agents = Array.from(agentStore.values());
+
+      res.json({
+        success: true,
+        data: {
+          agents,
+          total: agents.length,
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 获取 Agent 详情
+  router.get('/agents/:type', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { type } = req.params;
+
+      const agent = agentStore.get(type);
+
+      if (!agent) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Agent not found',
+          },
+        });
+      }
+
+      res.json({
+        success: true,
+        data: agent,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 启动 Agent
+  router.post('/agents/:type/start', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { type } = req.params;
+
+      const agent = agentStore.get(type);
+
+      if (!agent) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Agent not found',
+          },
+        });
+      }
+
+      agent.status = 'running';
+      agent.lastActivity = new Date().toISOString();
+      agentStore.set(type, agent);
+
+      res.json({
+        success: true,
+        data: agent,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // 停止 Agent
+  router.post('/agents/:type/stop', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { type } = req.params;
+
+      const agent = agentStore.get(type);
+
+      if (!agent) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Agent not found',
+          },
+        });
+      }
+
+      agent.status = 'stopped';
+      agent.lastActivity = new Date().toISOString();
+      agentStore.set(type, agent);
+
+      res.json({
+        success: true,
+        data: agent,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Agent 日志
+  router.get('/agents/:type/logs', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { type } = req.params;
+
+      const agent = agentStore.get(type);
+
+      if (!agent) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Agent not found',
+          },
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          logs: agent.logs,
+        },
       });
     } catch (error) {
       next(error);
