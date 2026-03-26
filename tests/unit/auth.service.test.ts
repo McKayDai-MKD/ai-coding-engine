@@ -70,4 +70,16 @@ describe('AuthService', () => {
       expect(auth.hasPermission(apiKey, 'delete')).toBe(false);
     });
   });
+
+  describe('JWT Token 管理', () => {
+    it('应该生成 JWT Token', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const token = auth.generateToken({ userId: 'user-1', role: 'admin' });
+
+      expect(token).toBeDefined();
+      expect(typeof token).toBe('string');
+    });
+  });
 });

@@ -72,6 +72,16 @@ class AuthService {
     }
     return apiKey.permissions.includes(permission);
   }
+
+  generateToken(payload: { userId: string; role: string }): string {
+    const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+    const body = Buffer.from(JSON.stringify({ ...payload, iat: Date.now() })).toString('base64url');
+    const signature = crypto
+      .createHmac('sha256', this.secret)
+      .update(`${header}.${body}`)
+      .digest('base64url');
+    return `${header}.${body}.${signature}`;
+  }
 }
 
 /**
