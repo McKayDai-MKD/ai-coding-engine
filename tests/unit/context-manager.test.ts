@@ -13,4 +13,15 @@ describe('ContextManager', () => {
       expect(cm).toBeDefined();
     });
   });
+
+  describe('上下文设置', () => {
+    it('应该设置上下文值', () => {
+      const { createContextManager } = require('../../src/core/context-manager');
+      const cm = createContextManager();
+
+      cm.set('userId', 'user-123');
+
+      expect(cm.get('userId')).toBe('user-123');
+    });
+  });
 });

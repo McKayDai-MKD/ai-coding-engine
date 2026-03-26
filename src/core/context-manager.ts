@@ -13,6 +13,10 @@ class ContextManager {
   get(key: string): any {
     return this.context.get(key);
   }
+
+  set(key: string, value: any): void {
+    this.context.set(key, value);
+  }
 }
 
 /**
