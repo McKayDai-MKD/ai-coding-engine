@@ -13,7 +13,8 @@
       "Bash(find src:*)",
       "Bash(find tests:*)",
       "Bash(/home/mckay/ai-coding/PROGRESS.md:*)",
-      "Bash(git status:*)"
+      "Bash(git status:*)",
+      "Bash(ls:*)"
     ]
   }
 }
