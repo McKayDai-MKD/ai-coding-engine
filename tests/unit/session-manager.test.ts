@@ -13,4 +13,20 @@ describe('SessionManager', () => {
       expect(manager).toBeDefined();
     });
   });
+
+  describe('会话创建', () => {
+    it('应该创建新会话', async () => {
+      const { createSessionManager } = require('../../src/core/session-manager');
+      const manager = createSessionManager();
+
+      const session = await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-1',
+      });
+
+      expect(session.id).toBeDefined();
+      expect(session.agentType).toBe('builder');
+      expect(session.status).toBe('created');
+    });
+  });
 });
