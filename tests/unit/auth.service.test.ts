@@ -81,5 +81,26 @@ describe('AuthService', () => {
       expect(token).toBeDefined();
       expect(typeof token).toBe('string');
     });
+
+    it('应该验证 JWT Token', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const token = auth.generateToken({ userId: 'user-1', role: 'admin' });
+      const result = auth.verifyToken(token);
+
+      expect(result.valid).toBe(true);
+      expect(result.userId).toBe('user-1');
+      expect(result.role).toBe('admin');
+    });
+
+    it('应该拒绝无效的 Token', () => {
+      const { createAuthService } = require('../../src/services/auth.service');
+      const auth = createAuthService();
+
+      const result = auth.verifyToken('invalid-token');
+
+      expect(result.valid).toBe(false);
+    });
   });
 });

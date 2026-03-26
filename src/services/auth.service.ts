@@ -82,6 +82,34 @@ class AuthService {
       .digest('base64url');
     return `${header}.${body}.${signature}`;
   }
+
+  verifyToken(token: string): { valid: boolean; userId?: string; role?: string } {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        return { valid: false };
+      }
+
+      const [header, body, signature] = parts;
+      const expectedSignature = crypto
+        .createHmac('sha256', this.secret)
+        .update(`${header}.${body}`)
+        .digest('base64url');
+
+      if (signature !== expectedSignature) {
+        return { valid: false };
+      }
+
+      const payload = JSON.parse(Buffer.from(body, 'base64url').toString());
+      return {
+        valid: true,
+        userId: payload.userId,
+        role: payload.role,
+      };
+    } catch {
+      return { valid: false };
+    }
+  }
 }
 
 /**
