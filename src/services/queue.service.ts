@@ -66,6 +66,10 @@ class QueueService {
       completed: this.tasks.filter(t => t.status === 'completed').length,
     };
   }
+
+  getCurrentTask(): Task | null {
+    return this.tasks.find(t => t.status === 'in_progress') || null;
+  }
 }
 
 /**

@@ -79,4 +79,21 @@ describe('QueueService', () => {
       expect(stats.completed).toBe(1);
     });
   });
+
+  describe('当前任务', () => {
+    it('应该返回当前正在执行的任务', async () => {
+      const { createQueueService } = require('../../src/services/queue.service');
+      const queue = createQueueService();
+
+      await queue.addTask({ name: '任务A', type: 'domain', priority: 1 });
+      const result = await queue.addTask({ name: '任务B', type: 'domain', priority: 2 });
+      await queue.updateTaskStatus(result.taskId, 'in_progress');
+
+      const current = queue.getCurrentTask();
+
+      expect(current).toBeDefined();
+      expect(current.name).toBe('任务B');
+      expect(current.status).toBe('in_progress');
+    });
+  });
 });
