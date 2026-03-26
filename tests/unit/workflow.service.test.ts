@@ -12,5 +12,66 @@ describe('WorkflowService', () => {
 
       expect(workflow).toBeDefined();
     });
+
+    it('应该接收 agents 配置', () => {
+      const { createWorkflowService } = require('../../src/services/workflow.service');
+
+      const mockOrchestrator = { makeDecision: jest.fn() };
+      const mockBuilder = { build: jest.fn() };
+      const mockVerifier = { verify: jest.fn() };
+      const mockHealer = { fix: jest.fn() };
+
+      const workflow = createWorkflowService({
+        orchestrator: mockOrchestrator,
+        builder: mockBuilder,
+        verifier: mockVerifier,
+        healer: mockHealer,
+      });
+
+      expect(workflow).toBeDefined();
+    });
+  });
+
+  describe('工作流执行', () => {
+    it('应该执行简单工作流', async () => {
+      const { createWorkflowService } = require('../../src/services/workflow.service');
+
+      const mockOrchestrator = {
+        makeDecision: jest.fn().mockResolvedValue({
+          type: 'route_task',
+          agent: 'builder',
+          confidence: 0.9,
+        }),
+      };
+      const mockBuilder = {
+        build: jest.fn().mockResolvedValue({
+          success: true,
+          files: [{ path: '/src/test.ts', content: 'code' }],
+        }),
+      };
+      const mockVerifier = {
+        verify: jest.fn().mockResolvedValue({
+          success: true,
+          checks: [],
+          issues: [],
+        }),
+      };
+      const mockHealer = {
+        fix: jest.fn().mockResolvedValue({ success: true }),
+      };
+
+      const workflow = createWorkflowService({
+        orchestrator: mockOrchestrator,
+        builder: mockBuilder,
+        verifier: mockVerifier,
+        healer: mockHealer,
+      });
+
+      const result = await workflow.execute({
+        task: '创建登录功能',
+      });
+
+      expect(result.success).toBe(true);
+    });
   });
 });
