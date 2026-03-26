@@ -55,6 +55,21 @@ class ReviewerAgent extends BaseAgent {
       });
     }
 
+    // 安全检查
+    if (code.match(/password\s*=\s*["']/i)) {
+      issues.push({
+        severity: 'error',
+        message: '检测到硬编码密码，存在安全风险',
+      });
+    }
+
+    if (code.includes('innerHTML')) {
+      issues.push({
+        severity: 'warning',
+        message: '使用 innerHTML 可能导致 XSS 攻击',
+      });
+    }
+
     if (issues.length > 0) {
       suggestions.push('建议重构代码以解决检测到的问题');
     }

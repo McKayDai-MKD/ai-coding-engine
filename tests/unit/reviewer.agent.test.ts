@@ -49,4 +49,23 @@ describe('ReviewerAgent', () => {
       expect(result.issues.some(i => i.severity === 'error')).toBe(true);
     });
   });
+
+  describe('安全检查', () => {
+    it('应该检测安全问题', async () => {
+      const { createReviewerAgent } = require('../../src/agents/reviewer.agent');
+      const reviewer = createReviewerAgent();
+
+      const code = `
+        const password = "hardcoded-password";
+        document.innerHTML = userInput;
+      `;
+
+      const result = await reviewer.review({
+        code,
+        language: 'javascript',
+      });
+
+      expect(result.issues.some(i => i.message.includes('密码'))).toBe(true);
+    });
+  });
 });
