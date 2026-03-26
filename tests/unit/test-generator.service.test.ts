@@ -109,4 +109,23 @@ describe('TestGeneratorService', () => {
       expect(result.files[0].name).toContain('Calculator');
     });
   });
+
+  describe('代码分析生成', () => {
+    it('应该从代码分析生成测试', async () => {
+      const { createTestGeneratorService } = require('../../src/services/test-generator.service');
+      const generator = createTestGeneratorService();
+
+      const code = `
+function greet(name: string): string {
+  return 'Hello, ' + name;
+}
+`;
+
+      const result = await generator.generateFromCode(code);
+
+      expect(result.success).toBe(true);
+      expect(result.tests).toBeDefined();
+      expect(result.tests.length).toBeGreaterThan(0);
+    });
+  });
 });

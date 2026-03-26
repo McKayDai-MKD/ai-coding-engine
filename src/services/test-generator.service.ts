@@ -137,6 +137,22 @@ ${testCases}
       ],
     };
   }
+
+  async generateFromCode(code: string): Promise<{ success: boolean; tests: string[] }> {
+    // 简单分析代码，提取函数名
+    const functionRegex = /function\s+(\w+)\s*\(/g;
+    const tests: string[] = [];
+    let match;
+
+    while ((match = functionRegex.exec(code)) !== null) {
+      const functionName = match[1];
+      tests.push(`it('应该测试 ${functionName}', () => {
+  expect(${functionName}).toBeDefined();
+});`);
+    }
+
+    return { success: true, tests };
+  }
 }
 
 /**
