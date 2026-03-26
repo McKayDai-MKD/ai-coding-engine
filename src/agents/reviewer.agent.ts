@@ -31,9 +31,36 @@ class ReviewerAgent extends BaseAgent {
   async review(options: { code: string; language?: string }): Promise<ReviewResult> {
     const issues: ReviewResult['issues'] = [];
     const suggestions: string[] = [];
+    const code = options.code;
+
+    // 检测常见问题
+    if (code.includes('eval(')) {
+      issues.push({
+        severity: 'error',
+        message: '使用 eval() 存在安全风险',
+      });
+    }
+
+    if (code.includes('var ')) {
+      issues.push({
+        severity: 'warning',
+        message: '建议使用 let 或 const 代替 var',
+      });
+    }
+
+    if (code.includes('console.log')) {
+      issues.push({
+        severity: 'info',
+        message: '生产代码中应移除 console.log',
+      });
+    }
+
+    if (issues.length > 0) {
+      suggestions.push('建议重构代码以解决检测到的问题');
+    }
 
     return {
-      success: true,
+      success: issues.filter(i => i.severity === 'error').length === 0,
       issues,
       suggestions,
     };

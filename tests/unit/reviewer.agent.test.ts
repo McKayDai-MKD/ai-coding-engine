@@ -29,5 +29,24 @@ describe('ReviewerAgent', () => {
       expect(result.issues).toBeDefined();
       expect(result.suggestions).toBeDefined();
     });
+
+    it('应该检测代码问题', async () => {
+      const { createReviewerAgent } = require('../../src/agents/reviewer.agent');
+      const reviewer = createReviewerAgent();
+
+      // 包含潜在问题的代码
+      const code = `
+        var x = 1;
+        eval("console.log(x)");
+      `;
+
+      const result = await reviewer.review({
+        code,
+        language: 'javascript',
+      });
+
+      expect(result.issues.length).toBeGreaterThan(0);
+      expect(result.issues.some(i => i.severity === 'error')).toBe(true);
+    });
   });
 });
