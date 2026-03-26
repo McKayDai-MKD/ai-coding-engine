@@ -67,4 +67,30 @@ describe('DomainService', () => {
       expect(updated.domain.status).toBe('in_dev');
     });
   });
+
+  describe('依赖管理', () => {
+    it('应该添加域依赖', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domain = createDomainService();
+
+      const domainA = await domain.create({
+        name: '域A',
+        description: '基础域',
+        priority: 1,
+      });
+
+      const domainB = await domain.create({
+        name: '域B',
+        description: '依赖域A',
+        priority: 2,
+      });
+
+      const result = await domain.addDependency(domainB.domainId, domainA.domainId);
+
+      expect(result.success).toBe(true);
+
+      const updated = await domain.get(domainB.domainId);
+      expect(updated.domain.dependencies).toContain(domainA.domainId);
+    });
+  });
 });

@@ -64,6 +64,17 @@ class DomainService {
     }
     return { success: false };
   }
+
+  async addDependency(domainId: string, dependencyId: string): Promise<{ success: boolean }> {
+    const domain = this.domains.find(d => d.id === domainId);
+    if (domain) {
+      if (!domain.dependencies.includes(dependencyId)) {
+        domain.dependencies.push(dependencyId);
+      }
+      return { success: true };
+    }
+    return { success: false };
+  }
 }
 
 /**
