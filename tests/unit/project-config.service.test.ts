@@ -41,5 +41,14 @@ describe('ProjectConfigService', () => {
 
       expect(result.testRunner).toBeDefined();
     });
+
+    it('应该检测框架', async () => {
+      const { createProjectConfigService } = require('../../src/services/project-config.service');
+      const config = createProjectConfigService();
+
+      const result = await config.detect('/home/mckay/ai-coding');
+
+      expect(result.framework).toBeDefined();
+    });
   });
 });
