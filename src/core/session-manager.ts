@@ -54,6 +54,10 @@ class SessionManager {
   async listSessions(): Promise<Session[]> {
     return Array.from(this.sessions.values());
   }
+
+  async deleteSession(id: string): Promise<void> {
+    this.sessions.delete(id);
+  }
 }
 
 /**

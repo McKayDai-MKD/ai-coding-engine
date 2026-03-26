@@ -84,4 +84,21 @@ describe('SessionManager', () => {
       expect(sessions).toHaveLength(2);
     });
   });
+
+  describe('会话删除', () => {
+    it('应该删除会话', async () => {
+      const { createSessionManager } = require('../../src/core/session-manager');
+      const manager = createSessionManager();
+
+      const created = await manager.createSession({
+        agentType: 'builder',
+        taskId: 'task-1',
+      });
+
+      await manager.deleteSession(created.id);
+
+      const session = await manager.getSession(created.id);
+      expect(session).toBeNull();
+    });
+  });
 });
