@@ -70,4 +70,27 @@ describe('E2ERunnerService', () => {
       expect(result.success).toBe(true);
     });
   });
+
+  describe('测试统计', () => {
+    it('应该返回测试运行统计', async () => {
+      const { createE2ERunnerService } = require('../../src/services/e2e-runner.service');
+      const runner = createE2ERunnerService();
+
+      await runner.runSuite({
+        name: '测试套件A',
+        tests: ['测试1', '测试2'],
+      });
+
+      await runner.runSuite({
+        name: '测试套件B',
+        tests: ['测试3', '测试4', '测试5'],
+      });
+
+      const stats = runner.getStats();
+
+      expect(stats.totalRuns).toBe(2);
+      expect(stats.totalTests).toBe(5);
+      expect(stats.totalPassed).toBe(5);
+    });
+  });
 });

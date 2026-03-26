@@ -86,6 +86,15 @@ class E2ERunnerService {
     }
     return { success: true };
   }
+
+  getStats(): { totalRuns: number; totalTests: number; totalPassed: number; totalFailed: number } {
+    return {
+      totalRuns: this.history.length,
+      totalTests: this.history.reduce((sum, h) => sum + h.passed + h.failed, 0),
+      totalPassed: this.history.reduce((sum, h) => sum + h.passed, 0),
+      totalFailed: this.history.reduce((sum, h) => sum + h.failed, 0),
+    };
+  }
 }
 
 /**
