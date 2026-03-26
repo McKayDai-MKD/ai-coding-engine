@@ -122,6 +122,10 @@ class DomainService {
       completed: this.domains.filter(d => d.status === 'completed').length,
     };
   }
+
+  getAll(): Domain[] {
+    return [...this.domains].sort((a, b) => a.priority - b.priority);
+  }
 }
 
 /**

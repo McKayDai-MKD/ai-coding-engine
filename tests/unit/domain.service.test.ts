@@ -149,5 +149,18 @@ describe('DomainService', () => {
       expect(stats.pending).toBe(1);
       expect(stats.completed).toBe(1);
     });
+
+    it('应该返回所有域列表', async () => {
+      const { createDomainService } = require('../../src/services/domain.service');
+      const domainService = createDomainService();
+
+      await domainService.create({ name: '域A', description: '优先级1', priority: 1 });
+      await domainService.create({ name: '域B', description: '优先级2', priority: 2 });
+
+      const domains = domainService.getAll();
+
+      expect(domains.length).toBe(2);
+      expect(domains[0].name).toBe('域A'); // 按优先级排序
+    });
   });
 });
