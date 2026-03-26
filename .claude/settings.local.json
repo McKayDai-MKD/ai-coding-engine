@@ -9,7 +9,9 @@
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(ls -la *.md)",
-      "Bash(git checkout:*)"
+      "Bash(git checkout:*)",
+      "Bash(find src:*)",
+      "Bash(find tests:*)"
     ]
   }
 }
