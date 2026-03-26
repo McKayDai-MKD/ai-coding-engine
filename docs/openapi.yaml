@@ -1,0 +1,549 @@
+openapi: 3.0.3
+info:
+  title: AI Coding Engineering System API
+  description: |
+    API for AI Coding Engineering System - an automated software development platform.
+
+    ## Features
+    - Task management
+    - Agent orchestration
+    - Code generation
+    - Test automation
+    - Deployment management
+  version: 1.0.0
+  contact:
+    name: AI Coding Team
+    email: support@ai-coding.dev
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://api.ai-coding.dev
+    description: Production server
+
+tags:
+  - name: health
+    description: System health check
+  - name: tasks
+    description: Task management
+  - name: agents
+    description: Agent management
+  - name: dashboard
+    description: Dashboard data
+  - name: sessions
+    description: Session management
+  - name: metrics
+    description: System metrics
+
+paths:
+  /api/health:
+    get:
+      tags:
+        - health
+      summary: Health check
+      description: Check if the system is healthy
+      operationId: getHealth
+      responses:
+        '200':
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                      timestamp:
+                        type: string
+                        format: date-time
+                      version:
+                        type: string
+
+  /api/tasks:
+    get:
+      tags:
+        - tasks
+      summary: Get all tasks
+      description: Retrieve a list of all tasks with pagination
+      operationId: getTasks
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+    post:
+      tags:
+        - tasks
+      summary: Create a task
+      description: Create a new task
+      operationId: createTask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+
+  /api/tasks/{id}:
+    get:
+      tags:
+        - tasks
+      summary: Get task by ID
+      description: Retrieve a specific task
+      operationId: getTaskById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '404':
+          description: Task not found
+    delete:
+      tags:
+        - tasks
+      summary: Delete a task
+      description: Delete a specific task
+      operationId: deleteTask
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task deleted
+        '404':
+          description: Task not found
+
+  /api/agents:
+    get:
+      tags:
+        - agents
+      summary: Get all agents
+      description: Retrieve a list of all agents
+      operationId: getAgents
+      responses:
+        '200':
+          description: List of agents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentListResponse'
+
+  /api/agents/{type}:
+    get:
+      tags:
+        - agents
+      summary: Get agent by type
+      description: Retrieve a specific agent
+      operationId: getAgentByType
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [orchestrator, builder, verifier, healer, planner, reviewer, deployer, reporter]
+      responses:
+        '200':
+          description: Agent details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+        '404':
+          description: Agent not found
+
+  /api/agents/{type}/start:
+    post:
+      tags:
+        - agents
+      summary: Start an agent
+      description: Start a specific agent
+      operationId: startAgent
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+
+  /api/agents/{type}/stop:
+    post:
+      tags:
+        - agents
+      summary: Stop an agent
+      description: Stop a specific agent
+      operationId: stopAgent
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent stopped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentResponse'
+
+  /api/dashboard:
+    get:
+      tags:
+        - dashboard
+      summary: Get dashboard data
+      description: Retrieve aggregated dashboard data
+      operationId: getDashboard
+      responses:
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+
+  /api/sessions:
+    get:
+      tags:
+        - sessions
+      summary: Get all sessions
+      description: Retrieve a list of all sessions
+      operationId: getSessions
+      responses:
+        '200':
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionListResponse'
+    post:
+      tags:
+        - sessions
+      summary: Create a session
+      description: Create a new session
+      operationId: createSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+
+  /api/metrics:
+    get:
+      tags:
+        - metrics
+      summary: Get system metrics
+      description: Retrieve system performance metrics
+      operationId: getMetrics
+      responses:
+        '200':
+          description: Metrics data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsResponse'
+
+  /api/metrics/prometheus:
+    get:
+      tags:
+        - metrics
+      summary: Get Prometheus metrics
+      description: Retrieve metrics in Prometheus format
+      operationId: getPrometheusMetrics
+      responses:
+        '200':
+          description: Prometheus metrics
+          content:
+            text/plain:
+              schema:
+                type: string
+
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, done, blocked]
+        priority:
+          type: string
+          enum: [low, medium, high]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TaskListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            tasks:
+              type: array
+              items:
+                $ref: '#/components/schemas/Task'
+            total:
+              type: integer
+            limit:
+              type: integer
+            offset:
+              type: integer
+
+    TaskResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/Task'
+
+    CreateTaskRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high]
+
+    Agent:
+      type: object
+      properties:
+        type:
+          type: string
+        status:
+          type: string
+          enum: [idle, running, stopped]
+        lastActivity:
+          type: string
+          format: date-time
+
+    AgentListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            agents:
+              type: array
+              items:
+                $ref: '#/components/schemas/Agent'
+            total:
+              type: integer
+
+    AgentResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/Agent'
+
+    DashboardResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+            agents:
+              type: object
+              properties:
+                active:
+                  type: integer
+                total:
+                  type: integer
+            tasks:
+              type: object
+              properties:
+                pending:
+                  type: integer
+                running:
+                  type: integer
+                completed:
+                  type: integer
+            memory:
+              type: object
+              properties:
+                used:
+                  type: string
+                total:
+                  type: string
+            uptime:
+              type: number
+
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+        task:
+          type: string
+        agentType:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    SessionListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            sessions:
+              type: array
+              items:
+                $ref: '#/components/schemas/Session'
+            total:
+              type: integer
+
+    SessionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          $ref: '#/components/schemas/Session'
+
+    CreateSessionRequest:
+      type: object
+      required:
+        - task
+        - agentType
+      properties:
+        task:
+          type: string
+        agentType:
+          type: string
+
+    MetricsResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            requests:
+              type: object
+              properties:
+                total:
+                  type: integer
+                successful:
+                  type: integer
+                failed:
+                  type: integer
+            responseTime:
+              type: object
+              properties:
+                avg:
+                  type: number
+                min:
+                  type: number
+                max:
+                  type: number
+                p95:
+                  type: number
+            errorRate:
+              type: number
+            system:
+              type: object
+              properties:
+                memory:
+                  type: object
+                  properties:
+                    heapUsed:
+                      type: integer
+                    heapTotal:
+                      type: integer
+                    rss:
+                      type: integer
+                cpu:
+                  type: object
+                  properties:
+                    user:
+                      type: integer
+                    system:
+                      type: integer
+                uptime:
+                  type: number
