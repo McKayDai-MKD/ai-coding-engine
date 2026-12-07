@@ -1,5 +1,7 @@
 # AI Coding Engine
 
+![Architecture](assets/architecture.svg)
+
 > A multi-agent system that does software development by TDD: an orchestrator dispatches work to
 > builder / verifier / healer agents, scores every delivery on five dimensions, and escalates to a
 > human only when it genuinely gets stuck.
@@ -53,7 +55,7 @@
 1. 克隆仓库
 
 ```bash
-git clone https://github.com/McKayDai-MKD/ai-coding.git
+git clone https://github.com/McKayDai-MKD/ai-coding-engine.git
 cd ai-coding
 ```
 

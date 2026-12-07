@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#8c959f"/>
+    </marker>
+    <marker id="arG" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#1a7f37"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="660" fill="#ffffff"/>
+  <rect x="0.5" y="0.5" width="1199" height="659" fill="none" stroke="#d0d7de"/>
+
+  <text x="40" y="46" font-size="22" font-weight="700" fill="#1f2328">AI Coding Engine</text>
+  <text x="40" y="70" font-size="14" fill="#656d76">Multi-agent TDD development system · TypeScript / React · MySQL + Redis</text>
+
+  <!-- Layer 1: console -->
+  <text x="40" y="112" font-size="12" font-weight="600" fill="#656d76" letter-spacing="1">01 · WEB CONSOLE</text>
+  <rect x="40" y="122" width="1120" height="62" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <g font-size="13" fill="#1f2328">
+    <rect x="58" y="136" width="150" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="133" y="158" text-anchor="middle">Dashboard</text>
+    <rect x="220" y="136" width="150" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="295" y="158" text-anchor="middle">Task list</text>
+    <rect x="382" y="136" width="150" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="457" y="158" text-anchor="middle">Agent status</text>
+    <rect x="544" y="136" width="170" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="629" y="158" text-anchor="middle">Health report</text>
+    <rect x="726" y="136" width="196" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="824" y="158" text-anchor="middle">Human-action modal</text>
+    <rect x="934" y="136" width="208" height="34" rx="6" fill="#ffffff" stroke="#d0d7de"/><text x="1038" y="158" text-anchor="middle">Domain / settings</text>
+  </g>
+
+  <line x1="600" y1="184" x2="600" y2="212" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="614" y="204" font-size="12" fill="#656d76">REST + WebSocket</text>
+
+  <!-- Layer 2: agents -->
+  <text x="40" y="240" font-size="12" font-weight="600" fill="#656d76" letter-spacing="1">02 · AGENT CORE</text>
+  <rect x="40" y="250" width="1120" height="128" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+
+  <rect x="60" y="272" width="230" height="86" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+  <text x="175" y="302" font-size="15" font-weight="700" fill="#0969da" text-anchor="middle">Orchestrator</text>
+  <text x="175" y="324" font-size="12" fill="#57606a" text-anchor="middle">dispatch · priority · health</text>
+  <text x="175" y="342" font-size="12" fill="#57606a" text-anchor="middle">escalates when blocked</text>
+
+  <rect x="330" y="272" width="200" height="86" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="430" y="302" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle">Builder</text>
+  <text x="430" y="324" font-size="12" fill="#57606a" text-anchor="middle">RED → GREEN → REFACTOR</text>
+  <text x="430" y="342" font-size="12" fill="#57606a" text-anchor="middle">7-stage TDD loop</text>
+
+  <rect x="570" y="272" width="200" height="86" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="670" y="302" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle">Verifier</text>
+  <text x="670" y="324" font-size="12" fill="#57606a" text-anchor="middle">run suites · coverage</text>
+  <text x="670" y="342" font-size="12" fill="#57606a" text-anchor="middle">accept or reject</text>
+
+  <rect x="810" y="272" width="200" height="86" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="910" y="302" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle">Healer</text>
+  <text x="910" y="324" font-size="12" fill="#57606a" text-anchor="middle">diagnose · repair</text>
+  <text x="910" y="342" font-size="12" fill="#57606a" text-anchor="middle">write back to knowledge</text>
+
+  <path d="M292 315 L326 315" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+  <path d="M532 315 L566 315" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+  <path d="M772 315 L806 315" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+  <path d="M910 362 C910 392, 430 392, 430 364" stroke="#1a7f37" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arG)"/>
+  <text x="670" y="386" font-size="11" fill="#1a7f37" text-anchor="middle">fail → retry</text>
+
+  <line x1="600" y1="378" x2="600" y2="410" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- Layer 3: services -->
+  <text x="40" y="438" font-size="12" font-weight="600" fill="#656d76" letter-spacing="1">03 · SERVICES (34)</text>
+  <rect x="40" y="448" width="1120" height="84" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <g font-size="12.5" fill="#1f2328">
+    <rect x="58" y="462" width="132" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="124" y="479" text-anchor="middle">LLM runtime</text>
+    <rect x="198" y="462" width="132" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="264" y="479" text-anchor="middle">Git workflow</text>
+    <rect x="338" y="462" width="132" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="404" y="479" text-anchor="middle">E2E runner</text>
+    <rect x="478" y="462" width="150" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="553" y="479" text-anchor="middle">Health scoring</text>
+    <rect x="636" y="462" width="150" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="711" y="479" text-anchor="middle">Knowledge base</text>
+    <rect x="794" y="462" width="150" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="869" y="479" text-anchor="middle">Human action</text>
+    <rect x="952" y="462" width="120" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="1012" y="479" text-anchor="middle">Docker / CI</text>
+    <rect x="58" y="494" width="150" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="133" y="511" text-anchor="middle">Task executor</text>
+    <rect x="216" y="494" width="150" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="291" y="511" text-anchor="middle">Test generator</text>
+    <rect x="374" y="494" width="150" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="449" y="511" text-anchor="middle">Auth / audit log</text>
+    <rect x="532" y="494" width="130" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="597" y="511" text-anchor="middle">Queue / cache</text>
+    <rect x="670" y="494" width="130" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="735" y="511" text-anchor="middle">Scheduler</text>
+    <rect x="808" y="494" width="130" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="873" y="511" text-anchor="middle">Streaming</text>
+    <rect x="946" y="494" width="126" height="26" rx="5" fill="#ffffff" stroke="#d0d7de"/><text x="1009" y="511" text-anchor="middle">+ 21 more</text>
+  </g>
+
+  <line x1="600" y1="532" x2="600" y2="560" stroke="#8c959f" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- Layer 4: data -->
+  <g>
+    <rect x="40" y="568" width="360" height="62" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="220" y="594" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle">MySQL 8</text>
+    <text x="220" y="614" font-size="11.5" fill="#656d76" text-anchor="middle">tasks · sessions · knowledge · audit</text>
+
+    <rect x="420" y="568" width="360" height="62" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="600" y="594" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle">Redis</text>
+    <text x="600" y="614" font-size="11.5" fill="#656d76" text-anchor="middle">queue · cache · pub/sub</text>
+
+    <rect x="800" y="568" width="360" height="62" rx="8" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="980" y="594" font-size="13" font-weight="700" fill="#1f2328" text-anchor="middle">Workspace filesystem</text>
+    <text x="980" y="614" font-size="11.5" fill="#656d76" text-anchor="middle">generated code · git repos · artifacts</text>
+  </g>
+</svg>
