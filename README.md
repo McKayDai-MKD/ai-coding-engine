@@ -58,6 +58,8 @@
 └─────────────────────────────────────────────────────────────┘
 ```
 
+> 完整部署、验证与排错见 **[docs/SELF-HOST.md](docs/SELF-HOST.md)**。
+
 ## 快速开始
 
 ### 环境要求
@@ -76,12 +78,14 @@ git clone https://github.com/McKayDai-MKD/ai-coding-engine.git
 cd ai-coding
 ```
 
-2. 安装依赖
+2. 安装依赖并构建前端
 
 ```bash
 npm install
-cd frontend && npm install && cd ..
+cd frontend && npm install && npm run build && cd ..
 ```
+
+> `frontend/dist` 是 nginx 容器挂载的目录，**必须先 build**。少了这一步容器照常启动，但 5173 是空白页。
 
 3. 配置环境变量
 
