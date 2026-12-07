@@ -1,5 +1,9 @@
 # AI Coding Engine
 
+> A multi-agent system that does software development by TDD: an orchestrator dispatches work to
+> builder / verifier / healer agents, scores every delivery on five dimensions, and escalates to a
+> human only when it genuinely gets stuck.
+
 一个基于多 Agent 协作的智能编码系统，通过 TDD (测试驱动开发) 方式自动完成软件开发任务。
 
 ## 特性
@@ -49,7 +53,7 @@
 1. 克隆仓库
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/McKayDai-MKD/ai-coding.git
 cd ai-coding
 ```
 
@@ -186,4 +190,4 @@ cd frontend && npm run build
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

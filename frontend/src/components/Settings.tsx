@@ -9,7 +9,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 
 export function Settings() {
   const [apiUrl, setApiUrl] = useLocalStorage('apiUrl', '/api');
-  const [wsUrl, setWsUrl] = useLocalStorage('wsUrl', 'ws://192.168.1.231:4000');
+  const [wsUrl, setWsUrl] = useLocalStorage('wsUrl', 'ws://localhost:4000');
   const [localApiUrl, setLocalApiUrl] = useState(apiUrl);
   const [localWsUrl, setLocalWsUrl] = useState(wsUrl);
   const [saved, setSaved] = useState(false);
@@ -23,7 +23,7 @@ export function Settings() {
 
   const handleReset = () => {
     setLocalApiUrl('/api');
-    setLocalWsUrl('ws://192.168.1.231:4000');
+    setLocalWsUrl('ws://localhost:4000');
   };
 
   return (
@@ -62,7 +62,7 @@ export function Settings() {
             className="form-input"
             value={localWsUrl}
             onChange={(e) => setLocalWsUrl(e.target.value)}
-            placeholder="ws://192.168.1.231:4000"
+            placeholder="ws://localhost:4000"
           />
         </div>
 
