@@ -26,10 +26,10 @@ const LEVEL_CONFIG: Record<string, { label: string; color: string }> = {
 };
 
 export function LogViewer() {
+  // Same-origin WebSocket: the fronting nginx proxies /ws to the backend,
+  // so no host or port needs to be hardcoded.
   const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const wsHost = window.location.hostname;
-  const wsPort = '4000';
-  const wsUrl = `${wsProtocol}//${wsHost}:${wsPort}/ws`;
+  const wsUrl = `${wsProtocol}//${window.location.host}/ws`;
 
   const { connected, lastMessage } = useWebSocket(wsUrl);
   const [logs, setLogs] = useState<LogEntry[]>([]);
