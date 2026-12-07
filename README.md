@@ -8,6 +8,23 @@
 
 一个基于多 Agent 协作的智能编码系统，通过 TDD (测试驱动开发) 方式自动完成软件开发任务。
 
+## 界面
+
+<img src="assets/screenshot-dashboard.png" width="880" alt="Dashboard">
+
+系统概览：Agent 在跑几个、任务待处理/运行中/已完成的分布、内存占用。顶部黄条是需要人工介入的队列。
+
+<table>
+<tr>
+<td width="50%"><img src="assets/screenshot-agents.png" alt="Agents"></td>
+<td width="50%"><img src="assets/screenshot-tasks.png" alt="Tasks"></td>
+</tr>
+<tr>
+<td>八个 Agent 的实时状态：Orchestrator 常驻调度，其余按需唤醒</td>
+<td>任务列表：单号、状态、优先级、创建时间，可随时介入或删除</td>
+</tr>
+</table>
+
 ## 特性
 
 - **多 Agent 协作**: Orchestrator、Builder、Verifier、Healer 等 Agent 协同工作
