@@ -55,3 +55,7 @@ projects/*/
 *.key
 secrets/
 cc-agent-configs/
+# AI assistant local settings
+.claude/
+claude/
+**/.claude/
